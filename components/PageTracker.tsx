@@ -92,8 +92,11 @@ export default function PageTracker() {
       referrer: document.referrer,
       utmSource: params.get('utm_source') || clickSource,
       utmMedium: params.get('utm_medium') || (adSource ? 'cpc' : ''),
-      // 광고 키워드는 캠페인 칸에 함께 남겨 관리자에서 "어떤 키워드로 왔는지" 집계한다
-      utmCampaign: params.get('utm_campaign') || keyword,
+      // 광고 키워드는 캠페인 칸에 함께 남겨 관리자에서 "어떤 키워드로 왔는지" 집계한다.
+      // 검색어가 먼저다 — 전에는 utm_campaign 이 먼저여서, 광고 업체가 링크에 캠페인 이름(clinic_main_pc 등)을
+      // 달자 검색어가 그 이름에 가려져 저장되지 않았다 (2026-11-29~30 네이버 광고 3건이 캠페인 이름으로만 남음).
+      // 검색어가 없을 때만 캠페인 이름을 남기되, 검색어와 헷갈리지 않게 앞에 "캠페인: "을 붙인다
+      utmCampaign: keyword || (params.get('utm_campaign') ? `캠페인: ${params.get('utm_campaign')}` : ''),
     }
 
     let active = true
