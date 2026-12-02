@@ -10,7 +10,7 @@ import { formatPhone, isValidPhone } from '@/lib/phone'
 import { readStore, writeStore, removeStore } from '@/lib/safeStorage'
 
 /** 지출 예산 선택지 — 고른 문장이 그대로 문의 메모에 "예산: …" 줄로 남는다 */
-const BUDGETS = ['0~100만원', '100~200만원', '200~300만원', '300~400만원', '400만원 이상']
+const BUDGETS = ['150~300만원', '300~500만원', '500~1000만원', '1000만원 이상', '미정']
 
 /** 문의의 type 칸에 들어가는 값 — 2026-12-02 에 '진행 방식' 고르기를 빼면서 한 가지로 고정했다 (type 은 서버가 필수로 받는다) */
 const INQUIRY_TYPE = '맞춤 견적'
@@ -57,7 +57,7 @@ export default function DiagnosisPage() {
   // 작성 "중간"인 사람만 이탈 모달 대상: 뭔가 입력했지만 필수항목은 아직 미완성
   useEffect(() => {
     const touched = !!(form.name || form.phone || form.budget || form.ref || form.industry || form.note || form.agree)
-    const complete = !!(form.name && form.phone && form.industry.trim() && form.budget && form.agree)
+    const complete = !!(form.name && form.phone && form.industry.trim() && form.agree)
     if (touched && !complete) {
       writeStore('session', 'weflow_form_intent', '1')
       window.dispatchEvent(new Event('weflow-intent'))  // 뒤로가기 트랩 무장
@@ -68,13 +68,12 @@ export default function DiagnosisPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!form.name || !isValidPhone(form.phone) || !form.industry.trim() || !form.budget || !form.agree) {
+    if (!form.name || !isValidPhone(form.phone) || !form.industry.trim() || !form.agree) {
       setShowErrors(true)
       const firstId =
         !form.name ? 'dg-name'
         : !isValidPhone(form.phone) ? 'dg-phone'
         : !form.industry.trim() ? 'dg-industry'
-        : !form.budget ? 'dg-budget'
         : 'dg-agree'
       const el = document.getElementById(firstId)
       el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -101,7 +100,7 @@ export default function DiagnosisPage() {
           agree: form.agree,
           [HONEYPOT_FIELD]: honeypot,
           note: [
-            `예산: ${form.budget}`,
+            form.budget && `예산: ${form.budget}`,
             form.ref.trim() && `참고 사이트: ${form.ref.trim()}`,
             form.note,
             attr && `유입: ${attr}`,
@@ -207,12 +206,12 @@ export default function DiagnosisPage() {
                 </div>
 
                 <div className="dg-field">
-                  <label className="form-label" htmlFor="dg-budget">지출 예산 <span style={{ color: '#ef4444' }}>*</span></label>
+                  {/* 지출 예산 — 선택 (2026-12-02 에 필수에서 뺐다). 고르면 메모에 '예산: …' 줄로 남는다 */}
+                  <label className="form-label" htmlFor="dg-budget">지출 예산</label>
                   <select id="dg-budget" className="form-input" value={form.budget} onChange={e => setForm(f => ({ ...f, budget: e.target.value }))} style={{ cursor: 'pointer' }}>
                     <option value="">선택해 주세요</option>
                     {BUDGETS.map(b => <option key={b} value={b}>{b}</option>)}
                   </select>
-                  {showErrors && !form.budget && <p className="field-error">* 지출 예산을 선택해 주세요</p>}
                 </div>
 
                 {/* 참고 사이트 — 선택. type="url" 은 쓰지 않는다: 'naver.com' 처럼 앞머리 없이 적으면
