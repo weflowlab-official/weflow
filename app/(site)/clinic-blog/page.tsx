@@ -448,7 +448,7 @@ export default function ClinicBlogPage() {
         .cb-field input:focus, .cb-field select:focus, .cb-field textarea:focus { background-color: #fff; }
         .cb-field input:focus, .cb-field select:focus, .cb-field textarea:focus { outline: 2px solid var(--cb-accent); outline-offset: -1px; border-color: transparent; }
         .cb-field textarea { min-height: 96px; resize: vertical; }
-        /* 진료과목 드롭다운 — 브라우저 기본 화살표를 지우고 얇은 꺾쇠를 오른쪽에 그린다.
+        /* 드롭다운(지출 예산) — 브라우저 기본 화살표를 지우고 얇은 꺾쇠를 오른쪽에 그린다.
            아직 고르지 않았을 때(:invalid)는 안내 글자처럼 흐리게 */
         .cb-field select { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a919c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; background-size: 12px 8px; }
         .cb-field select:hover { background-color: #eef0f3; }

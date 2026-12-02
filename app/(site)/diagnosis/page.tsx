@@ -1,12 +1,10 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, FileText, LayoutTemplate, XCircle } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { XCircle } from 'lucide-react'
 import { attributionLine } from '@/lib/attribution'
 import { markNaverLead } from '@/lib/naverConversion'
 import HoneypotField from '@/components/HoneypotField'
-import { requestModes } from '@/data/common'
 import { HONEYPOT_FIELD, wasSaved } from '@/lib/leadInput'
 import { formatPhone, isValidPhone } from '@/lib/phone'
 import { readStore, writeStore, removeStore } from '@/lib/safeStorage'
@@ -14,14 +12,8 @@ import { readStore, writeStore, removeStore } from '@/lib/safeStorage'
 /** 지출 예산 선택지 — 고른 문장이 그대로 문의 메모에 "예산: …" 줄로 남는다 */
 const BUDGETS = ['0~100만원', '100~200만원', '200~300만원', '300~400만원', '400만원 이상']
 
-/**
- * 진행 방식 — 둘 중 하나를 카드로 고른다. 고른 이름이 문의의 type 칸에 저장된다
- * (예전에 '제작 종류'가 들어가던 칸이라, 관리자 목록의 그 열에 이 값이 보인다).
- */
-const MODES: { value: string; Icon: LucideIcon; desc: string; badge?: string }[] = [
-  { value: requestModes[0], Icon: LayoutTemplate, desc: '메인 1페이지 시안을 먼저 보고 결정합니다.', badge: '추천' },
-  { value: requestModes[1], Icon: FileText, desc: '시안 없이 견적만 받습니다.' },
-]
+/** 문의의 type 칸에 들어가는 값 — 2026-12-02 에 '진행 방식' 고르기를 빼면서 한 가지로 고정했다 (type 은 서버가 필수로 받는다) */
+const INQUIRY_TYPE = '맞춤 견적'
 
 export default function DiagnosisPage() {
   const router = useRouter()
@@ -29,8 +21,6 @@ export default function DiagnosisPage() {
     name: '',
     phone: '',
     budget: '',
-    // 추천하는 쪽을 미리 골라 둔다 — 바꾸지 않아도 그대로 신청된다
-    mode: MODES[0].value,
     ref: '',
     industry: '',
     note: '',
@@ -66,7 +56,6 @@ export default function DiagnosisPage() {
 
   // 작성 "중간"인 사람만 이탈 모달 대상: 뭔가 입력했지만 필수항목은 아직 미완성
   useEffect(() => {
-    // 진행 방식은 처음부터 골라져 있으므로 '손댔는지'를 볼 때는 세지 않는다
     const touched = !!(form.name || form.phone || form.budget || form.ref || form.industry || form.note || form.agree)
     const complete = !!(form.name && form.phone && form.industry.trim() && form.budget && form.agree)
     if (touched && !complete) {
@@ -103,11 +92,11 @@ export default function DiagnosisPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         // 문의 테이블에는 예산·참고 사이트 칸이 따로 없다 — 메모 맨 위에 줄로 붙여 보낸다
-        // (관리자 상세의 '추가요청사항'과 엑셀에 그대로 보인다). 진행 방식은 type 칸에 싣는다.
+        // (관리자 상세의 '추가요청사항'과 엑셀에 그대로 보인다).
         body: JSON.stringify({
           name: form.name,
           phone: form.phone,
-          type: form.mode,
+          type: INQUIRY_TYPE,
           industry: form.industry.trim(),
           agree: form.agree,
           [HONEYPOT_FIELD]: honeypot,
@@ -203,58 +192,6 @@ export default function DiagnosisPage() {
                   )}
                 </div>
 
-                {/* 진행 방식 — 카드 둘 중 하나. 안쪽은 라디오 버튼이라 키보드(방향키)로도 고를 수 있다 */}
-                <div className="dg-field" role="radiogroup" aria-labelledby="dg-mode-label">
-                  <span id="dg-mode-label" className="form-label">진행 방식 <span style={{ color: '#ef4444' }}>*</span></span>
-                  <div className="dg-modes">
-                    {MODES.map(({ value, Icon, desc, badge }) => {
-                      const on = form.mode === value
-                      return (
-                        <label key={value} className={on ? 'dg-mode is-on' : 'dg-mode'}>
-                          <input
-                            type="radio"
-                            name="dg-mode"
-                            className="dg-mode__input"
-                            value={value}
-                            checked={on}
-                            onChange={() => setForm(f => ({ ...f, mode: value }))}
-                          />
-                          <span className="dg-mode__top">
-                            <span className="dg-mode__icon"><Icon size={20} strokeWidth={2} aria-hidden="true" /></span>
-                            <span className="dg-mode__check" aria-hidden="true">
-                              {on && <Check size={14} strokeWidth={3} />}
-                            </span>
-                          </span>
-                          <span className="dg-mode__name">
-                            {value}
-                            {badge && <span className="dg-mode__badge">{badge}</span>}
-                          </span>
-                          <span className="dg-mode__desc">{desc}</span>
-                        </label>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                {/* 참고 사이트 — 선택. type="url" 은 쓰지 않는다: 'naver.com' 처럼 앞머리 없이 적으면
-                    브라우저가 제출을 막아 버린다 */}
-                <div className="dg-field">
-                  <label className="form-label" htmlFor="dg-ref">참고 사이트 주소 <span className="dg-optional">(선택)</span></label>
-                  <input
-                    id="dg-ref"
-                    className="form-input"
-                    type="text"
-                    inputMode="url"
-                    autoCapitalize="off"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    maxLength={300}
-                    placeholder="참고할 사이트 주소를 적어주세요"
-                    value={form.ref}
-                    onChange={e => setForm(f => ({ ...f, ref: e.target.value }))}
-                  />
-                </div>
-
                 {/* 업종 — 필수. 문의 테이블의 industry 칸에 그대로 저장돼 관리자 상세의 '업종'에 보인다 */}
                 <div className="dg-field">
                   <label className="form-label" htmlFor="dg-industry">업종 <span style={{ color: '#ef4444' }}>*</span></label>
@@ -276,6 +213,25 @@ export default function DiagnosisPage() {
                     {BUDGETS.map(b => <option key={b} value={b}>{b}</option>)}
                   </select>
                   {showErrors && !form.budget && <p className="field-error">* 지출 예산을 선택해 주세요</p>}
+                </div>
+
+                {/* 참고 사이트 — 선택. type="url" 은 쓰지 않는다: 'naver.com' 처럼 앞머리 없이 적으면
+                    브라우저가 제출을 막아 버린다 */}
+                <div className="dg-field">
+                  <label className="form-label" htmlFor="dg-ref">참고 사이트 주소 <span className="dg-optional">(선택)</span></label>
+                  <input
+                    id="dg-ref"
+                    className="form-input"
+                    type="text"
+                    inputMode="url"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    maxLength={300}
+                    placeholder="참고할 사이트 주소를 적어주세요"
+                    value={form.ref}
+                    onChange={e => setForm(f => ({ ...f, ref: e.target.value }))}
+                  />
                 </div>
 
                 {/* 자유 입력 — 원하는 것을 미리 적어 두면 상담이 빨라진다 (선택) */}
@@ -312,7 +268,7 @@ export default function DiagnosisPage() {
                   <div id="dg-privacy-text" className={`dg-consent__body${privacyOpen ? ' is-open' : ''}`}>
                     <div style={{ overflow: 'hidden' }}>
                       <div className="dg-consent__text">
-                        <p>1. 수집 항목 및 목적: 성함, 연락처, 업종, 지출 예산, 진행 방식, 참고 사이트 주소, 문의 내용을 맞춤 견적·상담 및 확인 전화 안내를 위해 수집하며, 명시된 목적 외의 용도로 이용하지 않습니다.</p>
+                        <p>1. 수집 항목 및 목적: 성함, 연락처, 업종, 지출 예산, 참고 사이트 주소, 문의 내용을 맞춤 견적·상담 및 확인 전화 안내를 위해 수집하며, 명시된 목적 외의 용도로 이용하지 않습니다.</p>
                         <p>2. 보유 및 이용 기간: 상담 종료 후 1년까지</p>
                       </div>
                     </div>
@@ -359,7 +315,7 @@ export default function DiagnosisPage() {
           padding: 1.75rem 1.5rem;
         }
         @media (max-width: 640px) {
-          /* 좁은 화면 — 바깥 여백을 줄여 진행 방식 카드 두 장이 설 자리를 넓힌다 */
+          /* 좁은 화면 — 바깥 여백을 줄여 입력 칸이 설 자리를 넓힌다 */
           .dg-section { padding-left: 1rem; padding-right: 1rem; }
           .dg-card { padding: 1.35rem 1.1rem; border-radius: 12px; }
         }
@@ -379,87 +335,6 @@ export default function DiagnosisPage() {
         }
         .br-mobile { display: none; }
         @media (max-width: 640px) { .br-mobile { display: inline; } }
-
-        /* ── 진행 방식 — 카드 두 장 중 하나를 고른다 ── */
-        .dg-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
-        .dg-mode {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          padding: 0.95rem 0.95rem 1rem;
-          border: 1.5px solid var(--border);
-          border-radius: 14px;
-          background: var(--bg);
-          cursor: pointer;
-          transition: border-color 0.15s, background 0.15s;
-        }
-        .dg-mode:hover { border-color: var(--outline); }
-        .dg-mode.is-on { border-color: var(--accent); background: var(--accent-light); }
-        /* 라디오 버튼은 화면에서만 감춘다 — 탭·방향키로는 그대로 잡힌다 */
-        .dg-mode__input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
-        .dg-mode:has(.dg-mode__input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-        .dg-mode__top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.75rem; }
-        .dg-mode__icon {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 40px;
-          height: 40px;
-          border-radius: 11px;
-          background: var(--surface-container);
-          color: var(--text-secondary);
-          transition: background 0.15s, color 0.15s;
-        }
-        .dg-mode.is-on .dg-mode__icon { background: var(--accent); color: #fff; }
-        /* 오른쪽 위 동그라미 — 고르면 강조색으로 채워지고 체크가 들어온다 */
-        .dg-mode__check {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 22px;
-          height: 22px;
-          border-radius: 9999px;
-          border: 1.5px solid var(--outline-variant);
-          color: #fff;
-          transition: background 0.15s, border-color 0.15s;
-        }
-        .dg-mode.is-on .dg-mode__check { background: var(--accent); border-color: var(--accent); }
-        .dg-mode__name {
-          display: flex;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: 0.4rem;
-          font-size: 1.05rem;
-          font-weight: 700;
-          letter-spacing: -0.01em;
-          color: var(--text);
-          word-break: keep-all;
-        }
-        .dg-mode.is-on .dg-mode__name { color: var(--accent); }
-        .dg-mode__badge {
-          padding: 1px 8px;
-          border-radius: 6px;
-          background: var(--accent);
-          color: #fff;
-          font-size: 0.72rem;
-          font-weight: 700;
-        }
-        .dg-mode__desc {
-          margin-top: 0.3rem;
-          font-size: 0.9rem;
-          line-height: 1.5;
-          color: var(--text-muted);
-          word-break: keep-all;
-        }
-
-        /* 좁은 화면 — '시안 먼저 받기' 와 '추천' 칩이 한 줄에 서게 카드 안쪽 여백·틈·제목 글씨를 조금씩 줄인다
-           (화면 폭 360px 에서 카드 안쪽 약 117px, 제목 + 칩 약 115px) */
-        @media (max-width: 640px) {
-          .dg-modes { gap: 0.5rem; }
-          .dg-mode { padding: 0.8rem 0.65rem 0.9rem; }
-          .dg-mode__name { gap: 0.3rem; font-size: clamp(0.9rem, 4.1vw, 1.05rem); letter-spacing: -0.03em; }
-          .dg-mode__badge { padding: 1px 6px; font-size: 0.66rem; letter-spacing: 0; }
-        }
 
         /* 개인정보 동의 박스 */
         .dg-consent {

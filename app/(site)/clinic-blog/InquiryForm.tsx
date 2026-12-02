@@ -12,7 +12,7 @@ import { PLAN_EVENT } from './PlanButton'
 /**
  * 병의원 웹블로그 상담 신청 폼 — 일반 문의와 같은 /api/inquiries 로 보낸다.
  * 관리자 화면에서 구분되도록 type 을 '병의원 웹블로그', source 를 'clinic-blog' 로 남기고,
- * 진료과목은 업종(industry) 칸에, 문의 유형(웹블로그 + 홈페이지 / 웹블로그만 / 홈페이지만 / 상담 후 결정)은 메모 첫 줄에 넣는다.
+ * 문의 유형(웹블로그 + 홈페이지 / 웹블로그만 / 홈페이지만 / 상담 후 결정)은 메모 첫 줄에 넣는다.
  * 문의 유형은 상품 카드의 '이걸로 상담받기' 를 누르면 미리 골라진다 (PlanButton 이 보내는 신호를 듣는다).
  */
 
@@ -21,12 +21,9 @@ const PLANS = ['웹블로그 + 홈페이지', '웹블로그만', '홈페이지�
 /** 지출 예산 — 선택 칸. 고른 값은 메모에 '예산: …' 한 줄로 남는다. 상품 시작 가격(웹블로그 150 · 홈페이지 300 · 함께 500만원~)에 맞춘 구간 + 아직 못 정한 분을 위한 '미정' */
 const BUDGETS = ['150~300만원', '300~500만원', '500~1000만원', '1000만원 이상', '미정']
 
-const SPECIALTIES = ['치과', '피부과', '성형외과', '한의원', '정형외과', '안과', '내과·소아과', '산부인과', '기타']
-
 export default function InquiryForm() {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
-  const [specialty, setSpecialty] = useState('')
   const [budget, setBudget] = useState('')
   const [ref, setRef] = useState('')
   const [plan, setPlan] = useState('')
@@ -73,7 +70,6 @@ export default function InquiryForm() {
           name: name.trim(),
           phone,
           type: '병의원 웹블로그',
-          industry: specialty,
           note: [
             plan && `문의 유형: ${plan}`,
             budget && `예산: ${budget}`,
@@ -193,16 +189,10 @@ export default function InquiryForm() {
         />
         {errs.phone && <p id="cb-phone-err" className="cb-field-err">* {errs.phone}</p>}
       </div>
-      <div className="cb-field">
-        <label htmlFor="cb-specialty">진료과목</label>
-        {/* required 는 '아직 안 고름' 을 흐린 글자로 보이게 하려는 것뿐 — 이 칸은 선택이라 제출 검사는 하지 않는다 (noValidate) */}
-        <select id="cb-specialty" value={specialty} onChange={e => setSpecialty(e.target.value)} required>
-          <option value="" disabled>선택해 주세요</option>
-          {SPECIALTIES.map(s => <option key={s} value={s}>{s}</option>)}
-        </select>
-      </div>
-      <div className="cb-field">
+      {/* 진료과목 칸은 2026-12-02 에 뺐다 — 지출 예산이 한 줄을 다 쓴다 */}
+      <div className="cb-field cb-full">
         <label htmlFor="cb-budget">지출 예산</label>
+        {/* required 는 '아직 안 고름' 을 흐린 글자로 보이게 하려는 것뿐 — 이 칸은 선택이라 제출 검사는 하지 않는다 (noValidate) */}
         <select id="cb-budget" value={budget} onChange={e => setBudget(e.target.value)} required>
           <option value="" disabled>선택해 주세요</option>
           {BUDGETS.map(b => <option key={b} value={b}>{b}</option>)}
