@@ -8,9 +8,9 @@ import { CategoryTabs } from "@/blog/components/posts/CategoryTabs";
 import { PostBrowser } from "@/blog/components/posts/PostBrowser";
 
 // 최대 1분에 한 번 다시 생성 (예약 발행 글 반영)
-// 1시간 — 글을 저장하면 저장 훅(blog/lib/revalidate.ts)이 바로 다시 만들어 주므로 시간 주기는 예약 발행 글이 열리는 것만 챙기면 된다.
-// 전에는 60초였는데, 검색 로봇이 계속 들르면서 1분마다 글 전체를 DB 에서 다시 읽어 Neon 전송량이 하루 600MB 꼴로 찼다 (2026-12-03)
-export const revalidate = 3600;
+// 하루 — 글을 저장하면 저장 훅(blog/lib/revalidate.ts)이 바로 다시 만들어 주므로 시간 주기는 훅이 못 돈 경우의 안전망일 뿐이다.
+// 전에는 60초였는데, 검색 로봇이 계속 들르면서 1분마다 글 전체를 DB 에서 다시 읽어 Neon 전송량이 하루 600MB 꼴로 찼다 (2026-12-03). 1시간으로도 한 달 1.5GB 꼴이라 하루로 늘렸다
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: "전체 콘텐츠",
