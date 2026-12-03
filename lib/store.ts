@@ -164,12 +164,24 @@ export const pageViewStore = {
 
   // 최근 N일 방문 기록 (관리자 통계 집계용) — Postgres 는 행 수 제한이 없어 한 번에 가져온다
   getRecent: async (days = 30): Promise<PageView[]> => {
-    const sql = getSql()
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
-    const rows = await sql`
-      SELECT * FROM page_views
-      WHERE created_at >= ${since} AND site = ${SITE}
-      ORDER BY created_at ASC, id ASC`
+    return pageViewStore.getBetween(since)
+  },
+
+  // 구간 조회: from 이상 ~ to 미만 (to 를 안 주면 지금까지).
+  // 관리자 유입 통계가 처음엔 최근 14일만 받고, 기간을 넓힐 때 아직 안 받은 구간만 덧붙여 받는 데 쓴다.
+  // 지난 기록은 바뀌지 않으므로 같은 구간을 두 번 받을 이유가 없다 (Neon 전송량 절약)
+  getBetween: async (from: string, to?: string): Promise<PageView[]> => {
+    const sql = getSql()
+    const rows = to
+      ? await sql`
+          SELECT * FROM page_views
+          WHERE created_at >= ${from} AND created_at < ${to} AND site = ${SITE}
+          ORDER BY created_at ASC, id ASC`
+      : await sql`
+          SELECT * FROM page_views
+          WHERE created_at >= ${from} AND site = ${SITE}
+          ORDER BY created_at ASC, id ASC`
     return rows.map(toPageView)
   },
 

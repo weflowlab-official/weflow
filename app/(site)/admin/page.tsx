@@ -224,6 +224,30 @@ function withinLastYear<T extends { createdAt: string }>(rows: T[]): T[] {
   return rows.filter((r) => new Date(r.createdAt).getTime() >= from);
 }
 
+// 유입 통계가 처음 받는 방문 기록 범위(일). 날짜별 방문자 차트가 최근 14일을 그리므로 그만큼은 있어야 한다
+const TRAFFIC_BASE_DAYS = 14;
+function trafficBaseStartMs(now: number): number {
+  return dayFloor(now) - (TRAFFIC_BASE_DAYS - 1) * DAY_MS;
+}
+
+// 선택한 기간을 그리려면 방문 기록이 언제부터 있어야 하는지(ms). '전체'(최근 1년)는 보관 기간과 같은 1년 전
+function periodStartMs(p: PeriodSel, now: number): number {
+  if (p.key === "all") return now - 365 * DAY_MS;
+  return periodRange(p, now).start;
+}
+
+// 받아 둔 방문 기록에 새 구간을 합친다 — id 로 중복을 걷어내고 createdAt 오름차순(세션 묶기가 이 순서를 가정)
+function mergePageViews(prev: PageView[], added: PageView[]): PageView[] {
+  if (added.length === 0) return prev;
+  const byId = new Map<string, PageView>();
+  for (const v of prev) byId.set(v.id, v);
+  for (const v of added) byId.set(v.id, v);
+  return Array.from(byId.values()).sort((a, b) => {
+    const d = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    return d !== 0 ? d : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+}
+
 // 기간 선택 버튼 — 누르면 네이버 광고 스타일 팝오버(프리셋 + 달력)가 열린다
 function PeriodSelect({
   value,
@@ -2000,10 +2024,13 @@ function TrafficView({
   pageViews: allPageViews,
   inquiries,
   loading,
+  onPeriodChange,
 }: {
   pageViews: PageView[];
   inquiries: Inquiry[];
   loading: boolean;
+  // 기간을 바꾸면 부모가 아직 안 받은 구간의 방문 기록을 받아 온다
+  onPeriodChange: (p: PeriodSel) => void;
 }) {
   const card: React.CSSProperties = {
     background: "var(--surface)",
@@ -2233,7 +2260,14 @@ function TrafficView({
     <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
       {/* 상단 바 — 기간 선택 (왼쪽) */}
       <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-        <PeriodSelect value={period} onChange={setPeriod} allLabel="최근 1년" />
+        <PeriodSelect
+          value={period}
+          onChange={(p) => {
+            setPeriod(p);
+            onPeriodChange(p);
+          }}
+          allLabel="최근 1년"
+        />
       </div>
 
       {/* 요약 지표 */}
@@ -2926,17 +2960,63 @@ export default function AdminPage() {
     if (authed) load();
   }, [authed, load]);
 
-  // 유입 통계 탭 진입 시 방문 데이터 로드
+  // 유입 통계 방문 기록 — 필요한 구간만 받고, 받은 건 들고 있는다.
+  //   · 탭에 처음 들어오면 최근 14일만 받는다 (날짜별 차트가 14일).
+  //   · 기간을 '지난달'·'최근 1년'처럼 더 앞으로 넓히면 아직 안 받은 앞쪽 구간만 덧붙여 받는다.
+  //   · 탭에 다시 들어오면 새 기록(+ 최근 하루치)만 받는다.
+  // 지난 기록은 바뀌지 않으므로 같은 구간을 두 번 받을 이유가 없다. 예전엔 들어올 때마다 1년치(2만 줄, 4MB)를
+  // 통째로 받아 Neon 전송량을 혼자 채웠다 (2026-11-29 기준 월 한도 80%).
+  const pvFromRef = useRef<number | null>(null); // 지금까지 받은 구간의 시작 (null 이면 아직 안 받음)
+  const pvLastRef = useRef<number | null>(null); // 받은 기록 중 가장 늦은 createdAt (새 기록만 받을 때 기준)
+  const fetchPageViews = useCallback(async (fromMs: number, toMs?: number): Promise<PageView[]> => {
+    const q = new URLSearchParams({ from: new Date(fromMs).toISOString() });
+    if (toMs != null) q.set("to", new Date(toMs).toISOString());
+    const res = await fetch(`/api/analytics?${q}`);
+    const d = await res.json();
+    return Array.isArray(d) ? (d as PageView[]) : [];
+  }, []);
+  const ensurePageViews = useCallback(
+    async (startMs: number, refreshNew = false) => {
+      const covered = pvFromRef.current;
+      const jobs: Promise<PageView[]>[] = [];
+      if (covered === null) {
+        pvFromRef.current = startMs;
+        jobs.push(fetchPageViews(startMs));
+      } else {
+        if (startMs < covered) {
+          pvFromRef.current = startMs;
+          jobs.push(fetchPageViews(startMs, covered));
+        }
+        // 새 기록 + 최근 하루치 다시 받기: 체류 시간·스크롤은 방문자가 나갈 때 뒤늦게 채워지므로 막 받은 줄은 바뀔 수 있다
+        if (refreshNew) jobs.push(fetchPageViews(Math.max(covered, (pvLastRef.current ?? Date.now()) - DAY_MS)));
+      }
+      if (jobs.length === 0) return;
+      setPvLoading(true);
+      try {
+        const rows = (await Promise.all(jobs)).flat();
+        for (const r of rows) {
+          const t = new Date(r.createdAt).getTime();
+          if (pvLastRef.current === null || t > pvLastRef.current) pvLastRef.current = t;
+        }
+        setPageViews((prev) => mergePageViews(prev, rows));
+      } catch {
+        pvFromRef.current = covered; // 실패한 구간은 다음에 다시 받도록 되돌린다
+      } finally {
+        setPvLoading(false);
+      }
+    },
+    [fetchPageViews],
+  );
   useEffect(() => {
     if (!authed || tab !== "traffic") return;
-    setPvLoading(true);
-    // 기간 선택에 '지난달'·'최근 1년'이 있어 최근 30일만 받으면 그 이전이 0으로 보인다 — 보관 기간(1년) 전체를 받는다
-    fetch("/api/analytics?days=365")
-      .then((r) => r.json())
-      .then((d) => setPageViews(Array.isArray(d) ? d : []))
-      .catch(() => {})
-      .finally(() => setPvLoading(false));
-  }, [authed, tab]);
+    void ensurePageViews(trafficBaseStartMs(Date.now()), true);
+  }, [authed, tab, ensurePageViews]);
+  const handleTrafficPeriod = useCallback(
+    (p: PeriodSel) => {
+      void ensurePageViews(periodStartMs(p, Date.now()));
+    },
+    [ensurePageViews],
+  );
 
   // 자동 갱신은 두지 않는다 — 목록은 새로고침 버튼으로만 다시 불러온다.
   //
@@ -3586,7 +3666,12 @@ export default function AdminPage() {
 
           {/* 유입 통계 탭 */}
           {tab === "traffic" && (
-            <TrafficView pageViews={pageViews} inquiries={inquiries} loading={pvLoading} />
+            <TrafficView
+              pageViews={pageViews}
+              inquiries={inquiries}
+              loading={pvLoading}
+              onPeriodChange={handleTrafficPeriod}
+            />
           )}
 
           {/* 필터 + 새로고침 */}
