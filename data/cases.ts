@@ -67,7 +67,7 @@ export interface Portfolio {
   category: string
   /**
    * 함께 속하는 칩 — 이 칩에서도 보인다. '전체'에서는 한 번만 나온다.
-   * 예: 모두의안과는 '의료/병원' 사례이면서 '웹블로그' 칩에도 나온다.
+   * 예: 모두의안과는 '병의원' 사례이면서 '웹블로그' 칩에도 나온다.
    */
   alsoIn?: string[]
   /** 상세의 '업종' 칸에 보일 이름 — category 가 업종이 아닐 때(웹블로그 칩 전용 사례)만 적는다 */
@@ -95,9 +95,9 @@ export interface Portfolio {
 export const categoryOrder = [
   // 웹블로그 — '전체' 바로 옆. 업종이 아니라 제품 칩이라 금색으로 따로 칠한다 (PortfolioShowcase)
   '웹블로그',
-  '기업/비즈니스', '인테리어', '차량/타이어', '의료/병원', '캠핑/레저', '금융/보험',
+  '기업/비즈니스', '인테리어', '차량/타이어', '병의원', '캠핑/레저', '금융/보험',
   '쇼핑몰/결제', '뷰티/미용', '학원/교육', '음식점/카페', '법률/세무', '부동산',
-  '펜션/숙박', '헬스/피트니스', '반려동물', '제조/공장', '웨딩/스튜디오', '이벤트/행사', '청소/이사',
+  '펜션/숙박', '헬스/피트니스', '제조/공장', '웨딩/스튜디오', '이벤트/행사', '청소/이사',
 ]
 
 /** 이 사례가 그 칩에 들어가는지 — category 와 alsoIn 을 함께 본다 */
@@ -108,12 +108,12 @@ export const industryOf = (p: Portfolio) => p.industry ?? p.category
 
 // 목록 페이지의 PortfolioShowcase가 그리는 실제 제작 사례 목록
 export const portfolios: Portfolio[] = [
-  // 모두의안과 웹블로그 — 의료/병원 사례이면서 웹블로그 칩에도 나온다. 목록·메인 모두 맨 앞 (2026-12-03)
+  // 모두의안과 웹블로그 — 병의원 사례이면서 웹블로그 칩에도 나온다. 목록·메인 모두 맨 앞 (2026-12-03)
   // 사진은 병의원 랜딩·웹블로그 메인과 같은 파일(public/images/cases/webblog)을 쓴다
   {
     slug: 'modooeye',
     name: '모두의안과',
-    category: '의료/병원',
+    category: '병의원',
     alsoIn: ['웹블로그'],
     plan: '웹블로그',
     desc: '의료진이 직접 쓰는 안과 지식 가이드',
@@ -1059,7 +1059,7 @@ export const portfolios: Portfolio[] = [
   {
     slug: 'sample-medi-2',
     name: 'OO치과',
-    category: '의료/병원',
+    category: '병의원',
     plan: '홈페이지',
     desc: '진료 과목·의료진 소개 치과 홈페이지',
     url: '',
@@ -1204,26 +1204,6 @@ export const portfolios: Portfolio[] = [
     desc: '레슨 소개와 상담 예약 홈페이지',
     url: '',
     images: ['/images/cases/samples/sample-fit-2.webp'],
-    placeholder: true,
-  },
-  {
-    slug: 'sample-pet-1',
-    name: 'OO펫살롱',
-    category: '반려동물',
-    plan: '홈페이지',
-    desc: '미용 예약 중심의 펫살롱 홈페이지',
-    url: '',
-    images: ['/images/cases/samples/sample-pet-1.webp'],
-    placeholder: true,
-  },
-  {
-    slug: 'sample-pet-2',
-    name: 'OO애견유치원',
-    category: '반려동물',
-    plan: '홈페이지',
-    desc: '등하원·알림장 안내 홈페이지',
-    url: '',
-    images: ['/images/cases/samples/sample-pet-2.webp'],
     placeholder: true,
   },
   {
