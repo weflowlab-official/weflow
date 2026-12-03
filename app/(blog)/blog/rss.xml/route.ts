@@ -4,7 +4,9 @@ import { getAllPosts, getClinic } from "@/blog/lib/payload";
 const SITE_URL = `${process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000"}/blog`;
 
 // 최대 1분에 한 번 다시 생성 (예약 발행 글 반영)
-export const revalidate = 60;
+// 1시간 — 글을 저장하면 저장 훅(blog/lib/revalidate.ts)이 바로 다시 만들어 주므로 시간 주기는 예약 발행 글이 열리는 것만 챙기면 된다.
+// 전에는 60초였는데, 검색 로봇이 계속 들르면서 1분마다 글 전체를 DB 에서 다시 읽어 Neon 전송량이 하루 600MB 꼴로 찼다 (2026-12-03)
+export const revalidate = 3600;
 
 const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

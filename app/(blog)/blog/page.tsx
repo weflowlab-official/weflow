@@ -30,7 +30,9 @@ export const metadata: Metadata = {
 };
 
 // 최대 1분에 한 번 다시 생성: 예약 발행(발행일이 지난 글)이 1분 안에 나타나고, 조회수 순위도 갱신된다. 방문자는 항상 캐시된 페이지를 받는다.
-export const revalidate = 60;
+// 1시간 — 글을 저장하면 저장 훅(blog/lib/revalidate.ts)이 바로 다시 만들어 주므로 시간 주기는 예약 발행 글이 열리는 것만 챙기면 된다.
+// 전에는 60초였는데, 검색 로봇이 계속 들르면서 1분마다 글 전체를 DB 에서 다시 읽어 Neon 전송량이 하루 600MB 꼴로 찼다 (2026-12-03)
+export const revalidate = 3600;
 
 export default async function HomePage() {
   const [home, popular, latest, categories, all] = await Promise.all([getHome(), getPostsBySlugs(POPULAR_SLUGS), getLatestPosts(8), getCategories(), getAllPosts()]);
