@@ -10,7 +10,7 @@
  */
 
 /** 가격표(/pricing)의 제작 플랜과 같은 이름을 쓴다 — 사례와 가격을 바로 이어 보게 */
-export type Plan = '랜딩페이지' | '랜딩형 홈페이지' | '홈페이지'
+export type Plan = '랜딩페이지' | '랜딩형 홈페이지' | '홈페이지' | '웹블로그'
 
 /** 상세 페이지에서 "무엇에 집중했나" 로 나가는 한 덩어리 */
 export interface CasePoint {
@@ -65,6 +65,13 @@ export interface Portfolio {
   name: string
   /** 업종 칩으로 거를 때 쓰는 분류 */
   category: string
+  /**
+   * 함께 속하는 칩 — 이 칩에서도 보인다. '전체'에서는 한 번만 나온다.
+   * 예: 모두의안과는 '의료/병원' 사례이면서 '웹블로그' 칩에도 나온다.
+   */
+  alsoIn?: string[]
+  /** 상세의 '업종' 칸에 보일 이름 — category 가 업종이 아닐 때(웹블로그 칩 전용 사례)만 적는다 */
+  industry?: string
   /** 어떤 플랜으로 만든 사례인지 — 사진 위 배지로 띄워 가격표와 이어 준다 */
   plan: Plan
   /** 카드 이름 밑 한 줄 소개 */
@@ -86,13 +93,77 @@ export interface Portfolio {
  */
 // 칩 목록 — 아직 사례가 없는 업종도 포함해 보여준다 (사례는 채워지는 대로 추가)
 export const categoryOrder = [
-  '기업/비즈니스', '인테리어', '차량/타이어', '캠핑/레저', '금융/보험', '의료/병원',
+  // 웹블로그 — '전체' 바로 옆. 업종이 아니라 제품 칩이라 금색으로 따로 칠한다 (PortfolioShowcase)
+  '웹블로그',
+  '기업/비즈니스', '인테리어', '차량/타이어', '의료/병원', '캠핑/레저', '금융/보험',
   '쇼핑몰/결제', '뷰티/미용', '학원/교육', '음식점/카페', '법률/세무', '부동산',
   '펜션/숙박', '헬스/피트니스', '반려동물', '제조/공장', '웨딩/스튜디오', '이벤트/행사', '청소/이사',
 ]
 
+/** 이 사례가 그 칩에 들어가는지 — category 와 alsoIn 을 함께 본다 */
+export const inCategory = (p: Portfolio, cat: string) => p.category === cat || !!p.alsoIn?.includes(cat)
+
+/** 상세의 '업종' 칸에 보일 이름 */
+export const industryOf = (p: Portfolio) => p.industry ?? p.category
+
 // 목록 페이지의 PortfolioShowcase가 그리는 실제 제작 사례 목록
 export const portfolios: Portfolio[] = [
+  // 모두의안과 웹블로그 — 의료/병원 사례이면서 웹블로그 칩에도 나온다. 목록·메인 모두 맨 앞 (2026-12-03)
+  // 사진은 병의원 랜딩·웹블로그 메인과 같은 파일(public/images/cases/webblog)을 쓴다
+  {
+    slug: 'modooeye',
+    name: '모두의안과',
+    category: '의료/병원',
+    alsoIn: ['웹블로그'],
+    plan: '웹블로그',
+    desc: '의료진이 직접 쓰는 안과 지식 가이드',
+    url: 'https://modooeyeblog.kr/',
+    images: [
+      '/images/cases/webblog/modooeye-01.webp',
+      '/images/cases/webblog/modooeye-02.webp',
+      '/images/cases/webblog/modooeye-03.webp',
+      '/images/cases/webblog/modooeye-04.webp',
+      '/images/cases/webblog/modooeye-05.webp',
+      '/images/cases/webblog/modooeye-06.webp',
+      '/images/cases/webblog/modooeye-07.webp',
+    ],
+    detail: {
+      summary: '분야별 전문의가 직접 쓰는 안과 정보를 한곳에 쌓는 병원 웹블로그입니다.',
+      duration: '1주',
+      poster: { from: '#08367a', to: '#1f63c9', ink: '#f2f7ff', mark: 'MODOO' },
+      background:
+        '환자들은 진료 전에 증상과 수술을 먼저 검색해 봅니다. 그 질문에 병원 의료진이 직접 답한 글이 있어야 한다는 것이 출발점이었습니다.\n블로그 플랫폼에 흩어 올리는 대신 병원이 가진 웹블로그에 글을 모으고, 의료진이 관리자 화면에서 바로 쓰고 고칠 수 있게 했습니다.',
+      points: [
+        {
+          title: '증상으로 찾아 들어오게',
+          body:
+            '망막·녹내장·외안부·성형안과·노안백내장처럼 진료 분야별로 글을 나누고, 첫 화면에 증상·질환 검색과 인기 검색어를 두었습니다. 환자가 아는 말로 바로 찾아 들어올 수 있습니다.',
+        },
+        {
+          title: '누가 썼는지 보이게',
+          body:
+            '글마다 쓴 의료진을 밝히고, 메인에는 의료진 소개를 실제 사진으로 넣었습니다. 의료 정보는 누가 썼는지가 곧 신뢰입니다.',
+        },
+        {
+          title: '검색과 AI가 읽기 좋은 글 틀',
+          body:
+            '글 맨 위에 핵심 요약과 핵심 포인트, 목차가 들어가고 소제목은 환자의 질문 형태로 씁니다. 같은 틀로 쌓여 네이버·구글과 AI 답변이 읽어 가기 좋습니다.',
+        },
+        {
+          title: '읽고 나서 바로 상담으로',
+          body:
+            '글을 읽다가 전화·상담 버튼과 병원 홈페이지로 바로 넘어갈 수 있습니다. 어떤 글로 들어와 어디까지 읽었는지는 관리자의 유입 관리에서 확인합니다.',
+        },
+      ],
+      features: ['진료 분야별 카테고리', '증상·질환 검색', '의료진 소개', '핵심 요약·목차', '관리자 글쓰기·미리보기', '유입 관리(방문 통계)'],
+      results: [
+        '/images/cases/webblog/modooeye-01.webp',
+        '/images/cases/webblog/modooeye-03.webp',
+        '/images/cases/webblog/modooeye-04.webp',
+        '/images/cases/webblog/modooeye-06.webp',
+      ],
+    },
+  },
   {
     slug: 'atelier',
     name: '커튼장인',
@@ -361,6 +432,54 @@ export const portfolios: Portfolio[] = [
         '/images/cases/cases-kpsc/cases-kpsc-05.webp',
         '/images/cases/cases-kpsc/cases-kpsc-09.webp',
         '/images/cases/cases-kpsc/cases-kpsc-10.webp',
+      ],
+    },
+  },
+  // KPSC 웹블로그 — 위 KPSC 홈페이지 주소 아래(/blog)에 붙인 웹블로그. 웹블로그 칩에만 나온다 (업종은 상세에 industry 로)
+  {
+    slug: 'kpsc-blog',
+    name: 'KPSC 웹블로그',
+    category: '웹블로그',
+    industry: '기업/비즈니스',
+    plan: '웹블로그',
+    desc: '회사 소식과 나눔·파트너십 이야기를 전하는 웹블로그',
+    url: 'https://helplus.kr/blog',
+    images: [
+      '/images/cases/webblog/kpsc-01.webp',
+      '/images/cases/webblog/kpsc-02.webp',
+      '/images/cases/webblog/kpsc-03.webp',
+      '/images/cases/webblog/kpsc-04.webp',
+      '/images/cases/webblog/kpsc-05.webp',
+    ],
+    detail: {
+      summary: '리뉴얼한 홈페이지 주소 아래에 회사 이야기를 쌓는 웹블로그를 붙였습니다.',
+      duration: '1주',
+      poster: { from: '#0e2c63', to: '#2257e0', ink: '#f2f7ff', mark: 'KPSC BLOG' },
+      background:
+        '홈페이지 리뉴얼을 마친 KPSC에는 회사 소식과 나눔·사회공헌, 여행 사업, 파트너 이야기를 꾸준히 전할 곳이 필요했습니다.\n블로그를 다른 곳에 따로 두지 않고 홈페이지 주소(helplus.kr/blog) 아래에 붙여, 쓰는 글이 모두 회사 사이트에 쌓이게 했습니다.',
+      points: [
+        {
+          title: '홈페이지와 한 주소로',
+          body:
+            '웹블로그가 홈페이지 주소 아래에 있어 글이 회사 사이트의 자산으로 남습니다. 블로그 위쪽의 홈페이지 바로가기로 회사 소개와 바로 이어집니다.',
+        },
+        {
+          title: '이야기별로 나눠 보기',
+          body:
+            'KPSC 소식, 나눔·사회공헌, 여행 이야기, 파트너로 카테고리를 나누고 검색과 인기 검색어를 두었습니다. 관심 있는 이야기만 골라 읽을 수 있습니다.',
+        },
+        {
+          title: '검색과 AI가 읽기 좋은 글 틀',
+          body:
+            '글마다 핵심 요약과 목차가 들어가는 같은 틀로 올라갑니다. 담당자는 관리자 화면에서 미리보기를 보며 글을 쓰고 발행합니다.',
+        },
+      ],
+      features: ['홈페이지 주소 아래 /blog', '주제별 카테고리', '검색·인기 검색어', '핵심 요약·목차', '관리자 글쓰기·미리보기', '유입 관리(방문 통계)'],
+      results: [
+        '/images/cases/webblog/kpsc-01.webp',
+        '/images/cases/webblog/kpsc-02.webp',
+        '/images/cases/webblog/kpsc-03.webp',
+        '/images/cases/webblog/kpsc-05.webp',
       ],
     },
   },
@@ -935,16 +1054,6 @@ export const portfolios: Portfolio[] = [
     desc: '보장 분석 상담 신청 홈페이지',
     url: '',
     images: ['/images/cases/samples/sample-insure-1.webp'],
-    placeholder: true,
-  },
-  {
-    slug: 'sample-medi-1',
-    name: 'OO의원',
-    category: '의료/병원',
-    plan: '홈페이지',
-    desc: '진료 안내와 예약 문의 중심의 병원 홈페이지',
-    url: '',
-    images: ['/images/cases/samples/sample-medi-1.webp'],
     placeholder: true,
   },
   {

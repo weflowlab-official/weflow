@@ -7,7 +7,7 @@ import { ArrowUpRight } from 'lucide-react'
 import Reveal from '@/components/Reveal'
 import CaseSlideshow from '@/components/cases/CaseSlideshow'
 import ServiceCTA from '@/components/service/ServiceCTA'
-import { portfolios } from '@/data/cases'
+import { portfolios, inCategory, industryOf } from '@/data/cases'
 
 /** detail 이 채워진 사례만 상세 페이지를 갖는다 */
 const detailed = portfolios.filter(p => p.detail)
@@ -54,9 +54,10 @@ export default async function CaseDetailPage({
   if (!p) notFound()
 
   const d = p.detail!
-  // 같은 업종 사례를 아래에 붙인다 — 다 읽은 뒤 다음으로 넘어갈 곳
+  // 같은 칩의 사례를 아래에 붙인다 — 다 읽은 뒤 다음으로 넘어갈 곳 (두 칩에 속한 사례는 어느 쪽이 겹쳐도 된다)
+  const myChips = [p.category, ...(p.alsoIn ?? [])]
   const related = portfolios
-    .filter(x => !x.placeholder && x.slug !== p.slug && x.category === p.category)
+    .filter(x => !x.placeholder && x.slug !== p.slug && myChips.some(c => inCategory(x, c)))
     .slice(0, 3)
 
   // 상단과 본문 슬라이드쇼의 시작 사진을 벌린다 — 같은 사진이 동시에 보이지 않게
@@ -92,7 +93,7 @@ export default async function CaseDetailPage({
             <Link href={listHref} className="footnote case-poster__back">
               ← 제작 사례
             </Link>
-            <p className="case-eyebrow">{p.category} · {p.plan} 제작 사례</p>
+            <p className="case-eyebrow">{industryOf(p)} · {p.plan} 제작 사례</p>
             {/* 제목과 같은 줄 오른쪽에 실제 사이트로 나가는 버튼 — 눈에 띄도록 채움 스타일 */}
             <div className="case-titlerow">
               <h1 className="case-title">{p.name}</h1>
@@ -135,7 +136,7 @@ export default async function CaseDetailPage({
           <Reveal variant="up" delay={0.1} as="dl" className="case-spec">
             <div className="case-spec__cell">
               <dt>업종</dt>
-              <dd>{p.category}</dd>
+              <dd>{industryOf(p)}</dd>
             </div>
             <div className="case-spec__cell">
               <dt>제작 기간</dt>
