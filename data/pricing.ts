@@ -78,7 +78,7 @@ export const makePlans: MakePlan[] = [
       "페이지 로딩 속도 최적화",
       "희망 시 관리자 페이지 제공",
     ],
-    price: "3,000,000원~",
+    price: "2,000,000원~",
     note: NOTE,
   },
   {
@@ -88,7 +88,7 @@ export const makePlans: MakePlan[] = [
     img: "/images/3d-icon/image-5.webp",
     highlight: true,
     features: SIGNATURE_FEATURES,
-    price: "5,000,000원~",
+    price: "3,000,000원~",
     note: NOTE,
   },
 ];
