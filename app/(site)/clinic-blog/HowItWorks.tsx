@@ -1,5 +1,6 @@
 import { PenLine, Settings2, Globe, Sparkles, ArrowRight, ArrowUpRight } from 'lucide-react'
 import InView from './InView'
+import DemoFlow from './DemoFlow'
 
 /**
  * 등록 구조 — "글만 쓰면, 네이버·구글에 자리 잡고 AI까지 읽어 가는 구조" (웹블로그란 다음 — 히어로의 약속을 어떻게 지키는지).
@@ -23,7 +24,8 @@ const optimize = (customer: string) => [
 ]
 
 /** gold: 제목의 '네이버·구글' · 'AI까지 읽어 가는 구조' 를 금색 광택으로 (병의원 랜딩) */
-export default function HowItWorks({ who = '우리 병원', customer = '환자가', gold = false }: { who?: string; customer?: string; gold?: boolean }) {
+/** demo: 병의원 페이지는 4단계 카드 대신 그림 세 장(DemoFlow — 관리자 글 작성 → 웹블로그 글 → 검색·AI)을 넣는다 */
+export default function HowItWorks({ who = '우리 병원', customer = '환자가', gold = false, demo = false }: { who?: string; customer?: string; gold?: boolean; demo?: boolean }) {
   const G = gold ? 'chw-gold' : undefined
   const STEPS = steps(who)
   const OPTIMIZE = optimize(customer)
@@ -38,7 +40,8 @@ export default function HowItWorks({ who = '우리 병원', customer = '환자�
         </p>
 
         {/* 4단계 — 카드 사이에 화살표 칸을 따로 둔다. 화면에 들어오면 차례로 올라온다 */}
-        <InView className="chw-steps">
+        {demo && <DemoFlow />}
+        {!demo && <InView className="chw-steps">
           {STEPS.map(({ Icon, title, text }, i) => (
             <div key={title} className="chw-step-wrap" style={{ '--i': i } as React.CSSProperties}>
               <div className="chw-step">
@@ -51,7 +54,7 @@ export default function HowItWorks({ who = '우리 병원', customer = '환자�
               {i < STEPS.length - 1 && <span className="chw-arrow" aria-hidden="true"><ArrowRight size={20} /></span>}
             </div>
           ))}
-        </InView>
+        </InView>}
 
         {/* SEO · AEO · GEO */}
         <div className="chw-opt">

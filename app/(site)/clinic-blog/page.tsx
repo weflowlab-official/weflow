@@ -12,6 +12,7 @@ import FloatingCta from './FloatingCta'
 import WithHomepage from './WithHomepage'
 import SecurityNews from './SecurityNews'
 import HowItWorks from './HowItWorks'
+import BuildFlow from './BuildFlow'
 import ClinicCases from './ClinicCases'
 import EasyWrite from './EasyWrite'
 import WhyWeflow from './WhyWeflow'
@@ -165,10 +166,13 @@ export default function ClinicBlogPage() {
         </span>
       </section>
 
-      {/* ── 제작 사례 — 광고로 온 분이 가장 먼저 확인하는 것: 실제로 만들어 운영 중인 병원 웹블로그 ── */}
+      {/* ── 웹블로그가 뭐예요? — 모두의안과 실제 웹블로그 화면 세 장(지그재그), 아래에 관리자 체험·견적 버튼 ── */}
+      <BuildFlow />
+
+      {/* ── 제작 사례 — 실제로 만들어 운영 중인 병원 웹블로그 ── */}
       <ClinicCases />
 
-      {/* 흐름: 약속(히어로) → 제작 사례 → 왜 WEFLOW(WHY WEFLOW 01 보안 · 02 이유 셋) → 가격 안내 → 지금 놓치고 있는 것 둘(WHY NOW 01 AI · 02 플랫폼) → 그래서, 웹블로그 → 어떻게 자리 잡나 → 홈페이지와 함께 → 진행 → FAQ → 상담 */}
+      {/* 흐름: 약속(히어로) → 웹블로그가 뭐예요? → 제작 사례 → 왜 WEFLOW(WHY WEFLOW 01 보안 · 02 이유 셋) → 가격 안내 → 지금 놓치고 있는 것 둘(WHY NOW 01 AI · 02 플랫폼) → 그래서, 웹블로그 → 어떻게 자리 잡나 → 홈페이지와 함께 → 진행 → FAQ → 상담 */}
 
       {/* ── WHY WEFLOW 01: 옛 기술(PHP) 보안 — 기사 4장 + 옛 방식 vs Next.js (어두운 바탕) ── */}
       <SecurityNews chapter="WHY WEFLOW 01" warn={false} lead={false} />
@@ -240,7 +244,8 @@ export default function ClinicBlogPage() {
       <BlogWhy />
 
       {/* ── 어떻게 자리 잡나: 글만 쓰면 네이버·구글에 자리 잡고 AI 까지 읽어 가는 구조 — 히어로의 약속을 여기서 보여 준다 ── */}
-      <HowItWorks gold />
+      {/* 4단계 카드 자리에 그림 세 장(관리자 글 작성 → 웹블로그 글 → 검색·AI) — DemoFlow */}
+      <HowItWorks gold demo />
 
       {/* ── 누구나 쓸 수 있다 — '글은 누가 쓰나' 걱정을 풀고, 글쓰기 데모(새 탭)로 잇는다 ── */}
       <EasyWrite />
