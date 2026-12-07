@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import { ArrowUpRight, PenLine, Check, ClipboardCheck } from 'lucide-react'
 import InView from './InView'
 
@@ -6,7 +5,7 @@ import InView from './InView'
  * 웹블로그가 뭐예요? — 히어로 바로 아래. 광고로 처음 온 분은 '웹블로그'가 뭔지 모른다 — 실제 병원 웹블로그 화면 세 장으로 바로 보여 준다.
  * 모두의안과 웹블로그(modooeyeblog.kr)의 실제 화면(사용자 허락, 2026-12-07). PC: ① 큰 사진 한 줄, 그 아래 ②③ 두 장 나란히 — 모두 사진 위 · 글 아래(가운데).
  * 사진을 누르면 그 화면의 실제 주소가 새 탭으로 열린다 (주소줄에 쓴 주소와 같은 곳). 사진은 살짝 떠서 흔들린다.
- * 사진은 제작 사례 슬라이드와 같은 파일(public/images/cases/webblog/modooeye-*.webp).
+ * 사진: PC 는 ① modooeye-01(제작 사례와 같은 파일) · ②③ public/images/clinic-blog/whatis/pc-*.webp, 휴대폰은 whatis/mo-*.webp (사용자 캡처 2026-12-07, 아래 전화·톡톡 바는 잘라 냄).
  * 글쓰기 화면은 아래 '관리자페이지 체험' 버튼(데모, 새 탭)으로 직접 써 보게 한다.
  * 마케팅사 피드백(2026-12-07): "웹블로그라는 새로운 제안에 대한 어필이 부족 — 상단에 직접 써 볼 수 있는 지면이 있으면 좋겠다".
  * 문구 기준: 순위·노출을 약속하지 않는다 ("출처로 쓰일 수 있습니다").
@@ -18,8 +17,8 @@ const SITE = 'https://modooeyeblog.kr'
 const ROWS = [
   {
     path: '/',
-    img: 'modooeye-01',
-    h: 692,
+    pc: '/images/cases/webblog/modooeye-01.webp', w: 1400, h: 692,
+    mo: '/images/clinic-blog/whatis/mo-1.webp',
     alt: '모두의안과 웹블로그 메인 화면: 증상·질환명 검색창과 인기 검색어',
     // 모두의안과는 홈페이지(modooeye.kr)와 웹블로그(modooeyeblog.kr) 주소가 따로다 — '홈페이지 주소 안'이라고 쓰지 않는다
     title: '병원이 직접 운영하는 전용 블로그',
@@ -27,16 +26,16 @@ const ROWS = [
   },
   {
     path: '/posts',
-    img: 'modooeye-05',
-    h: 695,
+    pc: '/images/clinic-blog/whatis/pc-2.webp', w: 1600, h: 784,
+    mo: '/images/clinic-blog/whatis/mo-2.webp',
     alt: '모두의안과 웹블로그 글 목록 화면: 진료과목 탭과 글 카드',
     title: '진료과목별로 쌓이는 의료진의 글',
     text: '원장님이 쓴 글이 진료과목별로 정리됩니다.\n블로그처럼 쓰지만, 글은 포털이 아닌 병원의 웹블로그에 남습니다.',
   },
   {
     path: '/cataract/daejeon-cataract-diabetes-checkpoints',
-    img: 'modooeye-06',
-    h: 693,
+    pc: '/images/clinic-blog/whatis/pc-3.webp', w: 1600, h: 793,
+    mo: '/images/clinic-blog/whatis/mo-3.webp',
     alt: '모두의안과 웹블로그 글 화면: 제목, 글쓴이, 핵심 요약',
     title: '검색엔진과 AI가 읽기 좋은 글',
     text: '글마다 핵심 요약과 목차가 붙습니다.\n검색 결과와 AI 답변의 출처로 쓰일 수 있습니다.',
@@ -55,12 +54,16 @@ export default function BuildFlow() {
 
         <div className="bf-rows">
           {ROWS.map((r, i) => (
-            <InView key={r.img} className={`bf-row${i === 0 ? ' bf-row--wide' : ''}`}>
+            <InView key={r.path} className={`bf-row${i === 0 ? ' bf-row--wide' : ''}`}>
               {/* 사진 — 누르면 같은 주소의 실제 화면이 새 탭으로 */}
               <a href={SITE + r.path} target="_blank" rel="noopener noreferrer" className="bf-win" style={{ '--d': `${i * -2}s` } as React.CSSProperties} aria-label={`모두의안과 웹블로그 실제 화면 열기 (새 탭) — ${r.title}`}>
                 <span className="bf-bar" aria-hidden="true"><i /><i /><i /><em>modooeyeblog.kr{r.path === '/' ? '' : r.path}</em></span>
                 <span className="bf-shot">
-                  <Image src={`/images/cases/webblog/${r.img}.webp`} alt={r.alt} width={1400} height={r.h} sizes={i === 0 ? "(min-width: 1160px) 1120px, 96vw" : "(min-width: 960px) 560px, 96vw"} />
+                  {/* 넓은 화면은 PC 화면 캡처, 좁은 화면(959px 이하)은 휴대폰 화면 캡처 — 같은 페이지를 기기에 맞는 모습으로 */}
+                  <picture>
+                    <source media="(max-width: 959px)" srcSet={r.mo} width={780} height={1200} />
+                    <img src={r.pc} alt={r.alt} width={r.w} height={r.h} loading="lazy" decoding="async" />
+                  </picture>
                   <span className="bf-badge">실제 웹블로그 <ArrowUpRight size={14} /></span>
                 </span>
               </a>
@@ -124,7 +127,7 @@ export default function BuildFlow() {
         .bf-bar i:nth-child(3) { background: #28c840; }
         .bf-bar em { margin-left: 8px; font-style: normal; font-size: .74rem; color: var(--cb-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .bf-shot { position: relative; display: block; }
-        .bf-shot img { display: block; width: 100%; height: auto; }
+        .bf-shot picture, .bf-shot img { display: block; width: 100%; height: auto; }
         /* '실제 웹블로그' 표시 — 사진 오른쪽 아래 */
         .bf-badge { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px; background: var(--cb-accent); color: #fff; font-size: .78rem; font-weight: 700; box-shadow: 0 6px 16px rgba(31,99,214,.3); }
 
