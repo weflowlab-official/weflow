@@ -68,7 +68,7 @@ export default function HomeWebBlogSections() {
             <InView className="hwl-list">
               {LAUNCH_POSTS.map((p, i) => (
                 <span key={p.src} className="hwl-post" style={{ '--i': i } as React.CSSProperties}>
-                  <Image src={p.src} alt="" width={640} height={640} sizes="(min-width: 960px) 180px, 30vw" />
+                  <Image src={p.src} alt={`웹블로그 글 썸네일: ${p.title}`} width={640} height={640} sizes="(min-width: 960px) 180px, 30vw" />
                   <small>{p.tag}</small>
                   <b>{p.mo ? <><span className="hwl-t-pc">{p.title}</span><span className="hwl-t-mo">{p.mo}</span></> : p.title}</b>
                 </span>

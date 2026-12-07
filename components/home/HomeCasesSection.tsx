@@ -95,7 +95,8 @@ function CaseCard({ p }: { p: Portfolio }) {
             <span key={src} className="hc-shot">
               <Image
                 src={src}
-                alt={i === 0 ? `${p.name} ${p.plan === '웹블로그' ? '웹블로그' : '홈페이지'} 화면` : ''}
+                // 둘째 장부터도 비워 두지 않는다 — 빈 alt 는 네이버 사이트 진단이 'Alt 속성 누락'으로 잡는다
+                alt={`${p.name} ${p.plan === '웹블로그' ? '웹블로그' : '홈페이지'} 화면 ${i + 1}`}
                 fill
                 sizes="(max-width: 700px) 64vw, 21vw"
                 style={{ objectFit: 'cover', objectPosition: 'top' }}
