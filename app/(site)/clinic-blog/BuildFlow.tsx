@@ -4,7 +4,7 @@ import InView from './InView'
 /**
  * 웹블로그가 뭐예요? — 히어로 바로 아래. 광고로 처음 온 분은 '웹블로그'가 뭔지 모른다 — 실제 병원 웹블로그 화면 세 장으로 바로 보여 준다.
  * 모두의안과 웹블로그(modooeyeblog.kr)의 실제 화면(사용자 허락, 2026-12-07). PC: ① 큰 사진 한 줄, 그 아래 ②③ 두 장 나란히 — 모두 사진 위 · 글 아래(가운데).
- * 사진을 누르면 그 화면의 실제 주소가 새 탭으로 열린다 (주소줄에 쓴 주소와 같은 곳). (흔들리는 효과는 2026-12-07 사용자 요청으로 뺐다)
+ * 사진을 누르면 그 화면의 실제 주소가 새 탭으로 열린다 (주소줄에 쓴 주소와 같은 곳). PC 에서만 /guide 사진처럼 가끔 살짝 흔들린다 (떠다니는 효과는 뺐다).
  * 사진: PC 는 ① modooeye-01(제작 사례와 같은 파일) · ②③ public/images/clinic-blog/whatis/pc-*.webp, 휴대폰은 whatis/mo-*.webp (사용자 캡처 2026-12-07, 아래 전화·톡톡 바는 잘라 냄).
  * 글쓰기 화면은 아래 '관리자페이지 체험' 버튼(데모, 새 탭)으로 직접 써 보게 한다.
  * 마케팅사 피드백(2026-12-07): "웹블로그라는 새로운 제안에 대한 어필이 부족 — 상단에 직접 써 볼 수 있는 지면이 있으면 좋겠다".
@@ -27,7 +27,7 @@ const ROWS = [
   {
     path: '/posts',
     pc: '/images/clinic-blog/whatis/pc-2.webp', w: 1600, h: 784,
-    mo: '/images/clinic-blog/whatis/mo-2.webp', moH: 1200,
+    mo: '/images/clinic-blog/whatis/mo-2.webp', moH: 1535,
     alt: '모두의안과 웹블로그 글 목록 화면: 진료과목 탭과 글 카드',
     title: '진료과목별로 쌓이는 의료진의 글',
     text: '원장님이 쓴 글이 진료과목별로 정리됩니다.\n블로그처럼 쓰지만, 글은 포털이 아닌 병원의 웹블로그에 남습니다.',
@@ -35,7 +35,7 @@ const ROWS = [
   {
     path: '/cataract/daejeon-cataract-diabetes-checkpoints',
     pc: '/images/clinic-blog/whatis/pc-3.webp', w: 1600, h: 793,
-    mo: '/images/clinic-blog/whatis/mo-3.webp', moH: 1200,
+    mo: '/images/clinic-blog/whatis/mo-3.webp', moH: 1538,
     alt: '모두의안과 웹블로그 글 화면: 제목, 글쓴이, 핵심 요약',
     title: '검색엔진과 AI가 읽기 좋은 글',
     text: '글마다 핵심 요약과 목차가 붙습니다.\n검색 결과와 AI 답변의 출처로 쓰일 수 있습니다.',
@@ -56,7 +56,7 @@ export default function BuildFlow() {
           {ROWS.map((r, i) => (
             <InView key={r.path} className={`bf-row${i === 0 ? ' bf-row--wide' : ''}`}>
               {/* 사진 — 누르면 같은 주소의 실제 화면이 새 탭으로 */}
-              <a href={SITE + r.path} target="_blank" rel="noopener noreferrer" className="bf-win" aria-label={`모두의안과 웹블로그 실제 화면 열기 (새 탭) — ${r.title}`}>
+              <a href={SITE + r.path} target="_blank" rel="noopener noreferrer" className="bf-win" style={{ '--d': `${i * 1.2}s` } as React.CSSProperties} aria-label={`모두의안과 웹블로그 실제 화면 열기 (새 탭) — ${r.title}`}>
                 <span className="bf-bar" aria-hidden="true"><i /><i /><i /><em>modooeyeblog.kr{r.path === '/' ? '' : r.path}</em></span>
                 <span className="bf-shot">
                   {/* 넓은 화면은 PC 화면 캡처, 좁은 화면(959px 이하)은 휴대폰 화면 캡처 — 같은 페이지를 기기에 맞는 모습으로 */}
@@ -116,6 +116,25 @@ export default function BuildFlow() {
         /* 사진 창 — 맥 창 모양 */
         .bf-win { display: block; overflow: hidden; border: 1px solid var(--cb-line); border-radius: 14px; background: #fff; text-decoration: none; box-shadow: 0 22px 50px rgba(17,20,24,.09); transition: box-shadow .2s ease; }
         .bf-win:hover { box-shadow: 0 28px 60px rgba(31,99,214,.18); }
+        /* PC 만 — /guide 의 사진(HomepageDefinitionSection .def-img-frame)과 같은 흔들림: 가만히 있다가 주기 끝에 살짝 흔들리고,
+           마우스를 올리면 더 크고 빠르게. 세 장이 동시에 흔들리지 않게 박자를 어긋낸다(--d). 휴대폰은 흔들지 않는다 */
+        @media (min-width: 960px) {
+          .bf-win { transform-origin: 50% 62%; animation: bfWiggle 3.8s ease-in-out infinite; animation-delay: var(--d, 0s); }
+          .bf-win:hover { animation: bfWiggleHover .45s ease-in-out infinite; }
+        }
+        @keyframes bfWiggle {
+          0%, 70%, 100% { transform: rotate(0deg) translateY(0); }
+          74% { transform: rotate(-1.3deg) translateY(-3px); }
+          79% { transform: rotate(1.1deg) translateY(-1px); }
+          84% { transform: rotate(-0.7deg) translateY(0); }
+          89% { transform: rotate(0.4deg) translateY(0); }
+          94% { transform: rotate(-0.15deg) translateY(0); }
+        }
+        @keyframes bfWiggleHover {
+          0%, 100% { transform: rotate(0deg) scale(1.02); }
+          25% { transform: rotate(-1.6deg) scale(1.02); }
+          75% { transform: rotate(1.6deg) scale(1.02); }
+        }
         .bf-bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--cb-line); background: #fafbfc; }
         /* 창 버튼 셋 — 맥 창처럼 빨강·노랑·초록 */
         .bf-bar i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ff5f57; }
@@ -151,6 +170,7 @@ export default function BuildFlow() {
           .bf-btn svg { width: 16px; height: 16px; }
         }
         @media (prefers-reduced-motion: reduce) {
+          .bf-win, .bf-win:hover { animation: none; }
           .bf-row { opacity: 1; transform: none; transition: none; }
         }
       `}</style>
