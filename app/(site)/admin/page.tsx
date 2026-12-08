@@ -705,17 +705,20 @@ function StatCard({
   );
 }
 
-// 메모에서 자동 첨부된 "유입: …" · "기기: …" 줄을 분리한다 — 상세 펼침에서 업종 아래에 따로 보여주기 위해
-// "네이버 광고 · 키워드: 카페홈페이지제작" → 채널 / 키워드 로 나누고, "기기: 모바일" 은 device 로
-function splitNote(note: string): { entry: string; keyword: string; device: string; body: string } {
+// 메모에서 자동 첨부된 "유입: …" · "기기: …" 줄과, 고객이 폼에서 직접 고른 "유입 경로: …" 줄을 분리한다 — 상세 펼침에서 업종 아래에 따로 보여주기 위해
+// "네이버 광고 · 키워드: 카페홈페이지제작" → 채널 / 키워드 로 나누고, "기기: 모바일" 은 device 로, "유입 경로: 네이버" 는 source 로
+// ("유입 경로: " 는 "유입: " 으로 시작하지 않으므로 두 줄이 섞이지 않는다. DB 칸을 늘리지 않고 메모 한 줄로 둔다)
+function splitNote(note: string): { entry: string; keyword: string; device: string; source: string; body: string } {
   const lines = (note || "").split("\n");
   const idx = lines.findIndex((l) => l.startsWith("유입: "));
   const devIdx = lines.findIndex((l) => l.startsWith("기기: "));
+  const srcIdx = lines.findIndex((l) => l.startsWith("유입 경로: "));
   const raw = idx >= 0 ? lines[idx].slice("유입: ".length) : "";
   const [entry, kw] = raw.split(" · 키워드: ");
   const device = devIdx >= 0 ? lines[devIdx].slice("기기: ".length).trim() : "";
-  const body = lines.filter((_, i) => i !== idx && i !== devIdx).join("\n").trim();
-  return { entry: entry || "", keyword: kw || "", device, body };
+  const source = srcIdx >= 0 ? lines[srcIdx].slice("유입 경로: ".length).trim() : "";
+  const body = lines.filter((_, i) => i !== idx && i !== devIdx && i !== srcIdx).join("\n").trim();
+  return { entry: entry || "", keyword: kw || "", device, source, body };
 }
 
 /**
@@ -1087,29 +1090,39 @@ function RequestTable({
                             >
                               {row.industry || "-"}
                             </dd>
-                            {/* 유입 경로 — 메모에 자동으로 붙은 "유입: …" 줄을 업종 아래로 뺀다 */}
-                            {splitNote(row.note).entry && (
-                              <>
-                                <dt
-                                  className="emphasized"
-                                  style={{
-                                    color: "var(--text-muted)",
-                                    marginTop: "1rem",
-                                    marginBottom: "0.3rem",
-                                    fontSize: "0.85rem",
-                                  }}
-                                >
-                                  유입
-                                </dt>
-                                <dd
-                                  style={{
-                                    color: "var(--text-secondary)",
-                                    margin: 0,
-                                  }}
-                                >
-                                  {splitNote(row.note).entry}
-                                </dd>
-                              </>
+                            {/* 유입 — 왼쪽은 광고·검색에서 자동으로 잡힌 "유입: …", 오른쪽은 고객이 폼에서 직접 고른 "유입 경로: …" (나란히).
+                                dt·dd 는 dl 바로 아래 div 안에서만 쓸 수 있어, 한 겹 더 감싼 이 묶음은 div 로 쓴다 (잘못 겹치면 하이드레이션 오류) */}
+                            {(splitNote(row.note).entry || splitNote(row.note).source) && (
+                              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem 2.5rem", marginTop: "1rem" }}>
+                                {splitNote(row.note).entry && (
+                                  <div>
+                                    <div className="emphasized" style={{
+                                        color: "var(--text-muted)",
+                                        marginBottom: "0.3rem",
+                                        fontSize: "0.85rem",
+                                      }}>
+                                      유입
+                                    </div>
+                                    <div style={{ color: "var(--text-secondary)", margin: 0 }}>
+                                      {splitNote(row.note).entry}
+                                    </div>
+                                  </div>
+                                )}
+                                {splitNote(row.note).source && (
+                                  <div>
+                                    <div className="emphasized" style={{
+                                        color: "var(--text-muted)",
+                                        marginBottom: "0.3rem",
+                                        fontSize: "0.85rem",
+                                      }}>
+                                      유입 경로 (고객 선택)
+                                    </div>
+                                    <div style={{ color: "var(--text-secondary)", margin: 0 }}>
+                                      {splitNote(row.note).source}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
                             )}
                             {/* 신청 기기 — 접수 시 서버가 브라우저 정보로 판별해 메모에 붙인 "기기: …" 줄 */}
                             {splitNote(row.note).device && (
