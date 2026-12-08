@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { XCircle } from 'lucide-react'
 import { attributionLine } from '@/lib/attribution'
@@ -11,6 +11,18 @@ import { readStore, writeStore, removeStore } from '@/lib/safeStorage'
 
 /** 지출 예산 선택지 — 고른 문장이 그대로 문의 메모에 "예산: …" 줄로 남는다 */
 const BUDGETS = ['150~300만원', '300~500만원', '500~1000만원', '1000만원 이상', '미정']
+
+/** 유입경로 — 어디서 알고 왔는지 직접 고르는 칸 (2026-12-08 대표님 요청, 병의원·웹블로그 폼과 같은 항목). 하나만 고르는 선택 칸.
+ *  '기타'는 옆 밑줄 칸에 직접 적는다(비워 둬도 신청됨). 메모에 '유입 경로: …' 한 줄로 남는다
+ *  (자동으로 붙는 '유입: …'(광고 추적) 줄과 다른 줄 — 관리자 화면은 '유입: ' 으로 시작하는 줄만 따로 떼어 보여 준다) */
+const SOURCES = ['네이버', '인스타/페이스북', '지인 추천']
+
+/** 메모에 남길 '유입 경로: 네이버, 기타(…)' 한 줄 — 아무것도 안 골랐으면 빈 문자열(줄을 남기지 않는다) */
+function sourceLine(sources: string[], etcOn: boolean, etc: string) {
+  const picked = SOURCES.filter(s => sources.includes(s))
+  if (etcOn) picked.push(etc.trim() ? `기타(${etc.trim()})` : '기타')
+  return picked.length ? `유입 경로: ${picked.join(', ')}` : ''
+}
 
 /** 문의의 type 칸에 들어가는 값 — 2026-12-02 에 '진행 방식' 고르기를 빼면서 한 가지로 고정했다 (type 은 서버가 필수로 받는다) */
 const INQUIRY_TYPE = '맞춤 견적'
@@ -28,6 +40,11 @@ export default function DiagnosisPage() {
   })
   // 봇 거르개 — 사람은 못 보는 칸이라 정상 신청에서는 늘 빈 문자열로 나간다
   const [honeypot, setHoneypot] = useState('')
+  const [sources, setSources] = useState<string[]>([])
+  const [etcOn, setEtcOn] = useState(false)
+  const [etc, setEtc] = useState('')
+  // '기타'를 체크하면 옆 밑줄 칸으로 커서를 옮긴다 — 체크 동작 안에서 바로 focus() 해야 휴대폰도 키패드가 열린다
+  const etcRef = useRef<HTMLInputElement>(null)
   const [loading, setLoading] = useState(false)
   const [showErrors, setShowErrors] = useState(false)
   // 실패 사유를 담는다. 빈 문자열이면 실패 없음.
@@ -100,6 +117,7 @@ export default function DiagnosisPage() {
           agree: form.agree,
           [HONEYPOT_FIELD]: honeypot,
           note: [
+            sourceLine(sources, etcOn, etc),
             form.budget && `예산: ${form.budget}`,
             form.ref.trim() && `참고 사이트: ${form.ref.trim()}`,
             form.note,
@@ -173,6 +191,57 @@ export default function DiagnosisPage() {
               </div>
 
                 <HoneypotField value={honeypot} onChange={setHoneypot} />
+
+                {/* 유입 경로 — 체크박스 2×2 (네이버 · 인스타/페이스북 / 지인 추천 · 기타 + 밑줄 입력칸). 하나만 고른다(다른 칸을 체크하면 앞의 것은 풀린다). 선택 칸이라 빨간 점 없음.
+                    '기타'를 체크하면 옆 밑줄 칸으로 커서가 간다(체크 동작 안에서 focus() — 휴대폰 키패드도 열린다). 밑줄 칸에 쓰기 시작하면 '기타'가 저절로 체크된다 */}
+                <div className="dg-field" role="group" aria-label="유입 경로">
+                  <span className="form-label" style={{ display: 'block' }}>유입 경로</span>
+                  <div className="dg-src">
+                    {SOURCES.map(s => (
+                      <label key={s} className="dg-src-item">
+                        <input
+                          type="checkbox"
+                          checked={sources.includes(s)}
+                          onChange={e => {
+                            setSources(e.target.checked ? [s] : [])
+                            if (e.target.checked) setEtcOn(false)
+                          }}
+                        />
+                        {s}
+                      </label>
+                    ))}
+                    <div className="dg-src-etc">
+                      <label className="dg-src-item">
+                        <input
+                          type="checkbox"
+                          checked={etcOn}
+                          onChange={e => {
+                            setEtcOn(e.target.checked)
+                            if (e.target.checked) {
+                              setSources([])
+                              etcRef.current?.focus()
+                            }
+                          }}
+                        />
+                        기타
+                      </label>
+                      <input
+                        ref={etcRef}
+                        className="dg-src-line"
+                        value={etc}
+                        onChange={e => {
+                          setEtc(e.target.value)
+                          if (e.target.value.trim()) {
+                            setEtcOn(true)
+                            setSources([])
+                          }
+                        }}
+                        maxLength={60}
+                        aria-label="기타 유입 경로 직접 입력"
+                      />
+                    </div>
+                  </div>
+                </div>
 
                 <div className="dg-field">
                   <label className="form-label">이름 <span style={{ color: '#ef4444' }}>*</span></label>
@@ -304,6 +373,13 @@ export default function DiagnosisPage() {
         /* 상담 폼은 예약 페이지(/booking)의 .booking-card 와 같은 여백·글씨 크기를 쓴다 */
         .dg-section { padding: clamp(2rem, 5vw, 3rem) 1.5rem; }
         .dg-optional { font-weight: 400; color: var(--text-muted); }
+        /* 유입 경로 — 체크박스 2×2 (네이버 · 인스타/페이스북 / 지인 추천 · 기타 + 밑줄 입력칸) */
+        .dg-src { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 8px; align-items: center; }
+        .dg-src-item { display: inline-flex; align-items: center; gap: 8px; font-size: .95rem; font-weight: 600; color: var(--text); white-space: nowrap; cursor: pointer; }
+        .dg-src-item input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+        .dg-src-etc { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .dg-src-line { flex: 0 1 143px; min-width: 0; padding: 4.7px 2px 3.3px; border: 0; border-bottom: 1.5px solid #d5d9df; border-radius: 0; background: transparent; font: inherit; font-size: .95rem; color: var(--text); outline: none; transition: border-color .15s; }
+        .dg-src-line:focus { border-bottom-color: var(--accent); }
         .dg-card {
           /* 카드도 흰색 — 바탕과 같은 색이라, 옅은 테두리와 넓게 퍼지는 그림자로 띄운다 */
           background: var(--bg);

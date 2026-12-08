@@ -2,7 +2,7 @@
 // 웹블로그 맞춤 견적 받기 폼 — weflowlab.kr/clinic-blog 하단 폼(app/(site)/clinic-blog/InquiryForm.tsx)을 업종 공통으로 옮긴 것.
 // 사이트의 다른 문의와 같은 /api/inquiries 로 보내고, 관리자(/admin) 문의 목록에서 구분되도록 type '웹블로그', source 'blog' 로 남긴다.
 // 진료과목 선택 대신 업종을 직접 입력한다(industry 칸). 문의 유형·예산·참고 사이트는 메모에 한 줄씩 들어간다.
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { IconArrowRight, IconCheck, IconChevronDown } from "@tabler/icons-react";
 import HoneypotField from "@/components/HoneypotField";
 import { HONEYPOT_FIELD, wasSaved } from "@/lib/leadInput";
@@ -17,6 +17,18 @@ const PLANS = ["웹블로그 + 홈페이지", "웹블로그만", "홈페이지�
 /** 지출 예산 — 선택 칸. 고른 값은 메모에 '예산: …' 한 줄로 남는다 (병의원 랜딩 clinic-blog 폼과 같은 구간 — 가격 안내의 시작 가격 150 · 300 · 500만원에 맞췄다. 바꾸면 그쪽 BUDGETS 도 같이 본다) */
 const BUDGETS = ["150~300만원", "300~500만원", "500~1000만원", "1000만원 이상", "미정"];
 
+/** 유입경로 — 어디서 알고 왔는지 직접 고르는 칸 (2026-12-08 대표님 요청, 병의원 폼과 같은 항목). 하나만 고르고 선택 칸이라 안 골라도 신청된다.
+ *  '기타'를 고르면 옆 칸에 직접 적을 수 있다 — 비워 둬도 신청은 된다. 메모에 '유입 경로: …' 한 줄로 남는다
+ *  (자동으로 붙는 '유입: …'(광고 추적) 줄과 다른 줄 — 관리자 화면은 '유입: ' 으로 시작하는 줄만 따로 떼어 보여 준다) */
+const SOURCES = ["네이버", "인스타/페이스북", "지인 추천"];
+
+/** 메모에 남길 '유입 경로: 네이버, 기타(…)' 한 줄 — 아무것도 안 골랐으면 빈 문자열(줄을 남기지 않는다) */
+function sourceLine(sources: string[], etcOn: boolean, etc: string) {
+  const picked = SOURCES.filter((s) => sources.includes(s));
+  if (etcOn) picked.push(etc.trim() ? `기타(${etc.trim()})` : "기타");
+  return picked.length ? `유입 경로: ${picked.join(", ")}` : "";
+}
+
 const label = "mb-1.5 block text-sm font-semibold text-neutral-800";
 const input =
   "h-12 w-full rounded-[10px] border border-neutral-300 bg-white px-3.5 text-base text-foreground outline-none transition-colors placeholder:text-neutral-400 focus:border-primary aria-invalid:border-destructive";
@@ -29,6 +41,11 @@ export function InquiryForm() {
   const [budget, setBudget] = useState("");
   const [ref, setRef] = useState("");
   const [plan, setPlan] = useState("");
+  const [sources, setSources] = useState<string[]>([]);
+  const [etcOn, setEtcOn] = useState(false);
+  const [etc, setEtc] = useState("");
+  // '기타'를 체크하면 옆 밑줄 칸으로 커서를 옮긴다 — 체크 동작 안에서 바로 focus() 해야 휴대폰도 키패드가 열린다
+  const etcRef = useRef<HTMLInputElement>(null);
   // 상품 카드(PlansSection)의 '이걸로 상담받기'에서 고른 문의 유형을 받아 둔다
   useEffect(() => {
     const onPlan = (e: Event) => setPlan((e as CustomEvent<string>).detail);
@@ -66,6 +83,7 @@ export function InquiryForm() {
           industry: industry.trim(),
           note: [
             plan && `문의 유형: ${plan}`,
+            sourceLine(sources, etcOn, etc),
             budget && `예산: ${budget}`,
             ref.trim() && `참고 사이트: ${ref.trim()}`,
             note.trim(),
@@ -150,6 +168,59 @@ export function InquiryForm() {
               {p}
             </button>
           ))}
+        </div>
+      </div>
+
+      {/* 유입 경로 — 체크박스 2×2 (네이버 · 인스타/페이스북 / 지인 추천 · 기타 + 밑줄 입력칸). 하나만 고른다(다른 칸을 체크하면 앞의 것은 풀린다). 선택 칸이라 빨간 점 없음.
+          '기타'를 체크하면 옆 밑줄 칸으로 커서가 간다(체크 동작 안에서 focus() — 휴대폰 키패드도 열린다). 밑줄 칸에 쓰기 시작하면 '기타'가 저절로 체크된다 */}
+      <div className="sm:col-span-2" role="group" aria-label="유입 경로">
+        <span className={label}>유입 경로</span>
+        <div className="grid grid-cols-2 gap-x-2 gap-y-3.5">
+          {SOURCES.map((s) => (
+            <label key={s} className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-[15px] font-medium text-neutral-800">
+              <input
+                type="checkbox"
+                className="size-4.5 shrink-0 cursor-pointer accent-[var(--brand-primary)]"
+                checked={sources.includes(s)}
+                onChange={(e) => {
+                  setSources(e.target.checked ? [s] : []);
+                  if (e.target.checked) setEtcOn(false);
+                }}
+              />
+              {s}
+            </label>
+          ))}
+          <div className="flex min-w-0 items-center gap-2.5">
+            <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-[15px] font-medium text-neutral-800">
+              <input
+                type="checkbox"
+                className="size-4.5 shrink-0 cursor-pointer accent-[var(--brand-primary)]"
+                checked={etcOn}
+                onChange={(e) => {
+                  setEtcOn(e.target.checked);
+                  if (e.target.checked) {
+                    setSources([]);
+                    etcRef.current?.focus();
+                  }
+                }}
+              />
+              기타
+            </label>
+            <input
+              ref={etcRef}
+              className="h-8 min-w-0 flex-[0_1_143px] border-0 border-b-[1.5px] border-neutral-300 bg-transparent px-1 pt-[4.7px] pb-[3.3px] text-[15px] text-foreground outline-none transition-colors focus:border-primary"
+              value={etc}
+              onChange={(e) => {
+                setEtc(e.target.value);
+                if (e.target.value.trim()) {
+                  setEtcOn(true);
+                  setSources([]);
+                }
+              }}
+              maxLength={60}
+              aria-label="기타 유입 경로 직접 입력"
+            />
+          </div>
         </div>
       </div>
 

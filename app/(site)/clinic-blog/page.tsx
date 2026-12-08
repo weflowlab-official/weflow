@@ -421,7 +421,12 @@ export default function ClinicBlogPage() {
         /* 왼쪽 위에서 번지는 옅은 파란 빛 — 흰 바탕만 이어지던 끝부분에 마무리 느낌을 준다 */
         .cb-contact { background: radial-gradient(55% 60% at 0% 0%, #e8f1ff 0%, rgba(232,241,255,0) 70%), radial-gradient(40% 50% at 100% 100%, #eef5ff 0%, rgba(238,245,255,0) 70%), #fff; }
         .cb-contact-grid { display: grid; gap: 40px; }
-        @media (min-width: 960px) { .cb-contact-grid { grid-template-columns: 1fr 1.2fr; gap: 64px; align-items: center; } }
+        /* PC — 신청서(오른쪽)가 길어 왼쪽 안내 글이 가운데 떠 있으면 아래가 휑하다.
+           왼쪽 글을 위쪽에서 시작시키고, 스크롤을 내리면 상단 띠 아래(110px)에 붙어 신청서 끝까지 따라오게 한다 */
+        @media (min-width: 960px) {
+          .cb-contact-grid { grid-template-columns: 1fr 1.2fr; gap: 64px; align-items: start; }
+          .cb-contact-side { position: sticky; top: 110px; }
+        }
         .cb-gets { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 12px; }
         .cb-gets li { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.02rem; }
         .cb-gets span { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--cb-accent); color: #fff; }
@@ -439,6 +444,14 @@ export default function ClinicBlogPage() {
         .cb-plan-chip { padding: 12px 8px; border-radius: 12px; border: 1.5px solid transparent; background: var(--cb-soft); color: var(--cb-sub); font: inherit; font-size: .92rem; font-weight: 700; cursor: pointer; transition: background .15s, color .15s, border-color .15s; word-break: keep-all; }
         .cb-plan-chip:hover { border-color: #d5d9df; }
         .cb-plan-chip.is-on { background: #fff; color: var(--cb-accent); border-color: var(--cb-accent); } /* 고르면 흰 바탕에 파란 테두리·글자 */
+        /* 유입 경로 — 체크박스 2×2 (네이버 · 인스타/페이스북 / 지인 추천 · 기타 + 밑줄 입력칸).
+           .cb-field label·input 기본(블록·폭 100%·연회색 바탕·포커스 테두리)이 붙지 않게 덮어쓴다 */
+        .cb-src { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 8px; align-items: center; }
+        .cb-field .cb-src-chip { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: .95rem; font-weight: 600; color: var(--cb-text); white-space: nowrap; cursor: pointer; }
+        .cb-field .cb-src-cb { flex: none; width: 18px; height: 18px; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--cb-accent); cursor: pointer; }
+        .cb-src-etc-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .cb-field .cb-src-line { flex: 0 1 143px; min-width: 0; width: auto; padding: 4.7px 2px 3.3px; border: 0; border-bottom: 1.5px solid #d5d9df; border-radius: 0; background-color: transparent; font-size: .95rem; }
+        .cb-field .cb-src-line:focus { outline: none; background-color: transparent; border-bottom-color: var(--cb-accent); }
 
         .cb-form-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--cb-line); }
         .cb-form-head strong { font-size: 1.25rem; letter-spacing: -0.02em; }
