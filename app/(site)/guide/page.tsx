@@ -80,7 +80,7 @@ export default function GuidePage() {
             <br className="gd-cta__br" /> 어떤 형태가 맞는지부터 함께 정리해 드립니다.
           </p>
           <div className="gd-cta__btns">
-            <a href="tel:010-2971-7280" className="gd-cta__btn btn-goldline">
+            <a href="tel:010-2971-7280" data-call-location="cta" className="gd-cta__btn btn-goldline">
               전화 상담하기 <ArrowRight size={18} strokeWidth={2.5} />
             </a>
             <Link href="/diagnosis" className="gd-cta__btn gd-cta__btn--solid btn-goldline">

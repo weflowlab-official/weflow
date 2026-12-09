@@ -200,7 +200,7 @@ export default function AboutPage() {
           </p>
           <p className="ab-cta__sub">함께 흐르고, 더 크게 성장하다</p>
           <div className="ab-cta__btns">
-            <a href="tel:010-2971-7280" className="ab-cta__btn btn-goldline">
+            <a href="tel:010-2971-7280" data-call-location="cta" className="ab-cta__btn btn-goldline">
               전화 상담하기 <ArrowRight size={18} strokeWidth={2.5} />
             </a>
             <Link href="/diagnosis" className="ab-cta__btn ab-cta__btn--solid btn-goldline">

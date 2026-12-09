@@ -58,7 +58,7 @@ export default function FloatingCta() {
           <span className="fc-label">맞춤 견적 받기</span>
           <span className="fc-icon"><ClipboardCheck size={26} /></span>
         </a>
-        <a href={`tel:${TEL}`} className="fc fc--tel" aria-label={`전화 상담 ${TEL}`} tabIndex={show ? 0 : -1}>
+        <a href={`tel:${TEL}`} data-call-location="floating" className="fc fc--tel" aria-label={`전화 상담 ${TEL}`} tabIndex={show ? 0 : -1}>
           <span className="fc-label">24시간 상담</span>
           <span className="fc-icon"><Phone size={24} fill="currentColor" /></span>
         </a>
@@ -95,7 +95,7 @@ export default function FloatingCta() {
       {/* 모바일 — 화면 맨 아래 두 칸 바 */}
       <div className="fc-bar">
         {/* 왼쪽 바로 전화 · 오른쪽 맞춤 견적 받기 (2026-11-24 좌우를 바꿨다 — 엄지가 닿기 쉬운 오른쪽에 견적 버튼) */}
-        <a href={`tel:${TEL}`} className="fc-bar-btn fc-bar-btn--tel" aria-label={`바로 전화 ${TEL}`}>
+        <a href={`tel:${TEL}`} data-call-location="floating" className="fc-bar-btn fc-bar-btn--tel" aria-label={`바로 전화 ${TEL}`}>
           <Phone size={18} fill="currentColor" /> 바로 전화
         </a>
         <a href="#contact-form" className="fc-bar-btn fc-bar-btn--form">

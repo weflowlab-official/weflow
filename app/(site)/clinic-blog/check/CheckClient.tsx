@@ -336,7 +336,7 @@ export default function CheckClient() {
                 <h2>리뉴얼 방향이 궁금하신가요?</h2>
                 <p>전담 매니저가 진단 결과를 살펴본 뒤, <br className="cb-mo" />빠르게 연락드려 항목별 개선 방향을 안내드리겠습니다.</p>
                 <div className="ckc-after-btns">
-                  <a href={`tel:${TEL}`} className="ckc-btn-line"><Phone size={17} fill="currentColor" /> 바로 전화 상담</a>
+                  <a href={`tel:${TEL}`} data-call-location="contact" className="ckc-btn-line"><Phone size={17} fill="currentColor" /> 바로 전화 상담</a>
                   <Link href="/clinic-blog#contact-form" className="ckc-btn-fill"><ClipboardList size={17} /> 맞춤 견적 받기</Link>
                 </div>
                 <button type="button" className="ckc-again" onClick={checkAnother}><RotateCcw size={15} /> 다른 주소 진단하기</button>

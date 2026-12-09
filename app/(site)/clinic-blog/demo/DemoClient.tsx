@@ -374,7 +374,7 @@ export default function DemoClient() {
             <h2>우리 병원 웹블로그도 <br className="cb-mo" />이렇게 쓸 수 있습니다</h2>
             <p>진료과목에 맞춘 카테고리와 글쓰기 화면을 <br className="cb-mo" />병원에 맞게 만들어 드립니다.</p>
             <div>
-              <a href={`tel:${TEL}`} className="dm-cta-line"><Phone size={16} fill="currentColor" /> 전화 상담</a>
+              <a href={`tel:${TEL}`} data-call-location="cta" className="dm-cta-line"><Phone size={16} fill="currentColor" /> 전화 상담</a>
               <a href={CONTACT} className="dm-cta-fill">우리 병원에도 도입하기 <ArrowRight size={17} /></a>
             </div>
             <p className="dm-cta-links">

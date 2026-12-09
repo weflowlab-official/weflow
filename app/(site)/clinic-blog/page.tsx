@@ -291,7 +291,7 @@ export default function ClinicBlogPage() {
                 <li key={t}><span><Check size={14} /></span>{t}</li>
               ))}
             </ul>
-            <a href="tel:010-2971-7280" className="cb-call">
+            <a href="tel:010-2971-7280" data-call-location="contact" className="cb-call">
               <Phone size={18} fill="currentColor" /> 전화 상담하기
             </a>
           </div>

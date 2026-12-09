@@ -359,7 +359,7 @@ export default function DiagnosisPage() {
                 {/* 대체 연락 수단 — 폼이 부담스러우면 전화로 */}
                 <p className="c-muted" style={{ textAlign: 'center', margin: '-0.5rem 0 0', fontSize: '0.98rem' }}>
                   또는 전화{' '}
-                  <a href="tel:010-2971-7280" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '4px' }}>
+                  <a href="tel:010-2971-7280" data-call-location="contact" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '4px' }}>
                     010-2971-7280
                   </a>
                 </p>

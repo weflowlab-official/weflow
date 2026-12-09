@@ -47,7 +47,7 @@ export default function FloatingButtons() {
 
           if (tel) {
             return (
-              <a key={label} href={href} aria-label={label} className={className} style={style}>
+              <a key={label} href={href} data-call-location={href.startsWith('tel:') ? 'floating' : undefined} aria-label={label} className={className} style={style}>
                 {inner}
               </a>
             )
@@ -63,7 +63,7 @@ export default function FloatingButtons() {
       {/* 모바일 — 화면 맨 아래 두 칸 바 (PC 에선 CSS 로 숨김) */}
       <div className="mobile-cta-bar">
         {/* 왼쪽 바로 전화 · 오른쪽 맞춤 견적 받기 (2026-12-02 — 병의원 랜딩 하단 바와 같은 구성. 전에는 왼쪽 견적 · 오른쪽 웹블로그 바로가기였다) */}
-        <a href="tel:010-2971-7280" aria-label="바로 전화 010-2971-7280" className="mobile-cta-bar__btn mobile-cta-bar__btn--call">
+        <a href="tel:010-2971-7280" data-call-location="floating" aria-label="바로 전화 010-2971-7280" className="mobile-cta-bar__btn mobile-cta-bar__btn--call">
           <Phone size={18} fill="currentColor" />
           바로 전화
         </a>

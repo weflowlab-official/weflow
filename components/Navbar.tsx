@@ -428,7 +428,7 @@ export default function Navbar() {
           >
             {/* 대표 번호 — 누르면 바로 전화. 폭이 좁은 화면(태블릿)에서는 메뉴 자리를 위해 숨긴다 */}
             <a
-              href={`tel:${TEL}`}
+              href={`tel:${TEL}`} data-call-location="header"
               className="headline nav-tel hide-mobile"
               style={{
                 display: "flex",
@@ -645,7 +645,7 @@ export default function Navbar() {
         >
           {/* 바로 전화 — 아래 견적 버튼과 같은 금색 테두리 버튼. 번호는 읽어 주는 기기에만 알린다 */}
           <a
-            href={`tel:${TEL}`}
+            href={`tel:${TEL}`} data-call-location="header"
             aria-label={`바로 전화 ${TEL}`}
             className="btn-primary cta-gradient cta-header"
             style={{ justifyContent: "center", width: "100%", marginBottom: "0.6rem" }}

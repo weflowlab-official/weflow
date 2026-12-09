@@ -47,7 +47,7 @@ export default function DiagnosisSuccessPage() {
           연중무휴 상담 가능합니다.
         </p>
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <a href="tel:010-2971-7280" style={{
+          <a href="tel:010-2971-7280" data-call-location="contact" style={{
             flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem',
             background: 'var(--accent)', color: 'var(--on-accent)', border: '1.5px solid var(--accent)',
             padding: '0.8rem 1.5rem', borderRadius: '8px', fontSize: '1rem',

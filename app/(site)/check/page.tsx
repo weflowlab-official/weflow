@@ -483,7 +483,7 @@ export default function CheckPage() {
                   <button onClick={checkAnother} className="btn-outline" style={{ flex: '1 1 200px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', cursor: 'pointer' }}>
                     <RotateCcw size={16} strokeWidth={2.2} /> 다른 사이트 점검하기
                   </button>
-                  <a href="tel:010-2971-7280" className="btn-outline" style={{ flex: '1 1 200px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+                  <a href="tel:010-2971-7280" data-call-location="contact" className="btn-outline" style={{ flex: '1 1 200px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
                     <Phone size={16} strokeWidth={2.2} /> 010-2971-7280
                   </a>
                 </div>

@@ -37,7 +37,7 @@ export async function InquirySection() {
           </ul>
           <div className="mt-8 flex flex-wrap gap-2.5">
             <a
-              href={tel}
+              href={tel} data-call-location="contact"
               className="inline-flex h-12 items-center gap-2 rounded-full border border-primary bg-white px-5 text-base font-bold text-primary transition-colors hover:bg-primary hover:text-white"
             >
               <IconPhone className="size-5" />

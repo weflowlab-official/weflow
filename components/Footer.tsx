@@ -146,7 +146,7 @@ export default function Footer() {
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               {CONTACT_LINKS.map(({ label, href, Icon, external, color }) => (
                 <li key={label}>
-                  <a href={href}
+                  <a href={href} data-call-location={href.startsWith('tel:') ? 'footer' : undefined}
                     target={external ? '_blank' : undefined}
                     rel={external ? 'noopener noreferrer' : undefined}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: 'var(--text-secondary)', textDecoration: 'none' }} className="footnote">

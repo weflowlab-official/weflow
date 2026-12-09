@@ -146,7 +146,7 @@ export function FullMenuSheet({ open, onClose }: FullProps) {
         {/* 글 끝 상담 블록과 같은 두 버튼 (같은 폭) */}
         <div className="grid grid-cols-2 gap-2">
           {/* 바로 전화 — 위 'WEFLOW 홈페이지'(파란 테두리)와 구분되게 초록 테두리·아이콘 (PC 플로팅 전화와 같은 색) */}
-          <a href={tel} className="flex h-12 items-center justify-center gap-1.5 rounded-[11px] border border-[#16a34a] bg-white text-base font-semibold text-neutral-900">
+          <a href={tel} data-call-location="header" className="flex h-12 items-center justify-center gap-1.5 rounded-[11px] border border-[#16a34a] bg-white text-base font-semibold text-neutral-900">
             <IconPhone className="size-5 text-[#16a34a]" />
             바로 전화
           </a>

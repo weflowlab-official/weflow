@@ -361,7 +361,7 @@ export default function WhyWeflowSection() {
           </p>
           <div style={{ display: "flex", gap: "0.9rem", justifyContent: "center", flexWrap: "wrap" }}>
             <a
-              href="tel:010-2971-7280"
+              href="tel:010-2971-7280" data-call-location="cta"
               className="btn-gold"
               style={CTA_BTN}
             >

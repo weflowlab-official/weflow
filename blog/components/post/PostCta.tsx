@@ -70,7 +70,7 @@ export async function PostCta({ className = "" }: Props) {
         {/* 두 버튼은 같은 폭 — 넓은 화면은 두 칸짜리 inline-grid 라 두 칸이 더 긴 버튼('맞춤 견적 받기') 폭에 맞춰진다. 휴대폰은 한 줄 가득 */}
         <div className="mt-6 flex flex-col items-stretch gap-2.5 sm:inline-grid sm:grid-cols-2">
           <a
-            href={tel}
+            href={tel} data-call-location="cta"
             className="inline-flex h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-[11px] border border-primary bg-white px-6 text-base font-semibold text-primary no-underline! transition-colors hover:bg-primary hover:text-white"
           >
             <IconPhone className="size-5" />

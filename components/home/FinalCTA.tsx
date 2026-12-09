@@ -89,7 +89,7 @@ export default function FinalCTA() {
 
         {/* 버튼 */}
         <div className="fcta-btns">
-          <a href="tel:010-2971-7280" className="fcta-btn subhead emphasized btn-goldline">
+          <a href="tel:010-2971-7280" data-call-location="cta" className="fcta-btn subhead emphasized btn-goldline">
             전화 상담하기 <ArrowRight size={18} strokeWidth={2.5} />
           </a>
           <Link href="/diagnosis" className="fcta-btn fcta-btn--solid subhead emphasized btn-goldline">

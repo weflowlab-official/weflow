@@ -38,7 +38,7 @@ export default function ServiceCTA({
         {/* CTA 버튼 */}
         <div className="svc-cta__btns">
           {/* 두 버튼 모두 테두리에만 금색 광택(.btn-goldline, styles/globals.css)이 흐른다 */}
-          <a href="tel:010-2971-7280" className="svc-cta__btn btn-goldline">
+          <a href="tel:010-2971-7280" data-call-location="cta" className="svc-cta__btn btn-goldline">
             전화 상담하기 <ArrowRight size={18} strokeWidth={2.5} />
           </a>
           <Link href="/diagnosis" className="svc-cta__btn svc-cta__btn--solid btn-goldline">

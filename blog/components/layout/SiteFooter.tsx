@@ -73,7 +73,7 @@ export async function SiteFooter() {
               맞춤 견적 받기
             </Link>
           </div>
-          <a href={tel} className="mt-3 flex items-center gap-2 text-lg font-bold text-neutral-900 hover:text-primary md:text-xl">
+          <a href={tel} data-call-location="footer" className="mt-3 flex items-center gap-2 text-lg font-bold text-neutral-900 hover:text-primary md:text-xl">
             <IconPhone className="size-5 text-primary" />
             {clinic.phone}
           </a>

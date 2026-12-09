@@ -206,7 +206,7 @@ export default function ClinicHeader({ base = '' }: { base?: string }) {
           </a>
         </nav>
         <div className="cb-drawer-foot">
-          <a href={`tel:${TEL}`} className="cb-drawer-btn cb-drawer-btn--tel" tabIndex={open ? 0 : -1}>
+          <a href={`tel:${TEL}`} data-call-location="header" className="cb-drawer-btn cb-drawer-btn--tel" tabIndex={open ? 0 : -1}>
             <Phone size={19} fill="currentColor" /> 바로 전화
           </a>
           <a href={`${base}#contact-form`} className="cb-drawer-btn cb-drawer-btn--fill" onClick={close} tabIndex={open ? 0 : -1}>

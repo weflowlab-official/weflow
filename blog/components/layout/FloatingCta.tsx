@@ -51,7 +51,7 @@ export function FloatingCta() {
             <IconClipboardList className="size-6 animate-wiggle motion-reduce:animate-none" />
           </span>
         </Link>
-        <a href={tel} className={desktopBtn} aria-label={`24시간 전화 상담 ${clinic.phone}`}>
+        <a href={tel} data-call-location="floating" className={desktopBtn} aria-label={`24시간 전화 상담 ${clinic.phone}`}>
           <span className={label}>24시간 상담</span>
           <span className={`${circle} bg-white text-[#16a34a] ring-1 ring-neutral-200`}>
             {/* 아이콘 흔들림 순서: 견적 → 전화(1초 뒤). 전화 아이콘은 초록 (메인 사이트·병의원 플로팅과 같은 색) */}
@@ -62,7 +62,7 @@ export function FloatingCta() {
 
       {/* ── 모바일: 하단 고정 바 (바로 전화 / 맞춤 견적 받기). 색은 PC 원형 버튼·글 끝 상담 블록과 같게 — 전화는 흰색, 견적은 파란색 ── */}
       <div className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-2 bg-primary pb-[env(safe-area-inset-bottom)] md:hidden">
-        <a href={tel} className="flex h-14 items-center justify-center gap-1.5 bg-white text-[15px] font-bold text-primary active:bg-neutral-100">
+        <a href={tel} data-call-location="floating" className="flex h-14 items-center justify-center gap-1.5 bg-white text-[15px] font-bold text-primary active:bg-neutral-100">
           <IconPhone className="size-5 animate-wiggle motion-reduce:animate-none" />
           바로 전화
         </a>
