@@ -14,6 +14,7 @@ const SRC = {
   bing: { label: "Bing 웹마스터 도구", href: "https://www.bing.com/webmasters", description: "빙(Bing) 검색에 사이트를 등록하고 사이트맵을 제출하는 곳. 구글 서치 콘솔 정보를 불러와 등록할 수 있다." },
   daum: { label: "Daum 웹마스터도구", href: "https://webmaster.daum.net", description: "다음 검색에 사이트를 인증하고 사이트맵·RSS·문서 수집을 요청하는 곳." },
   geoPaper: { label: "GEO: Generative Engine Optimization (연구 논문)", href: "https://arxiv.org/abs/2311.09735", description: "생성형 AI 답변에 글이 인용되는 정도를 다룬 연구. GEO 라는 말이 여기서 쓰였다." },
+  helpful: { label: "Google 검색 센터 · 유용하고 신뢰할 수 있는 콘텐츠", href: "https://developers.google.com/search/docs/fundamentals/creating-helpful-content", description: "누가 썼는지·경험과 전문성이 드러나는지(E-E-A-T)를 포함해 구글이 신뢰할 만한 글을 판단하는 기준을 안내하는 문서." },
   indexnow: { label: "IndexNow", href: "https://www.indexnow.org", description: "글을 올리거나 고쳤을 때 참여 검색엔진에 바로 알리는 공개 규약 안내." },
 };
 
@@ -43,6 +44,7 @@ const GUIDE_SEO = "seo-aeo-geo-for-web-blog";
 const COMBINE_SLUG = "homepage-web-blog-geo";
 const ERA_SLUG = "hospital-homepage-renewal-era";
 const HANDOVER_SLUG = "hospital-homepage-contract-end-handover";
+const DOCTOR_SLUG = "hospital-doctor-profile-page-ai-trust";
 // 병원 홈페이지 무료 진단 — 병의원 랜딩의 진단 페이지 (제작 방식·보안·AI 검색 준비도를 본다)
 const CHECK_URL = "/clinic-blog/check";
 
@@ -1389,6 +1391,74 @@ export const clinicGuideArticles: Article[] = [
       lx.h2("ANSWER | 업체를 바꿀 준비가 됐다면"),
       lx.p(`새 업체를 고를 때 무엇을 볼지는 <a href="/blog/clinic/${COMPANY_SLUG}">병원 홈페이지 제작 업체, 고를 때 확인할 7가지</a>에, 지금 기준에 맞는 홈페이지가 무엇인지는 <a href="/blog/clinic/${ERA_SLUG}">병원 홈페이지 리뉴얼의 시대</a>에 정리했습니다.`),
       lx.p(`지금 홈페이지의 상태가 궁금하다면 <a href="${CHECK_URL}">병원 홈페이지 무료 진단</a>에서 주소만 넣어 확인할 수 있습니다.`),
+    ]),
+  },
+  // ─────────────────────────── AI가 믿는 의료진 소개 페이지 ───────────────────────────
+  // 의료 글은 '누가 썼는가'를 특히 따진다(구글 E-E-A-T). 의료진 페이지를 글쓴이 정보의 근거로 만드는 법. 의료광고법 주의는 AD_LAW_SLUG 로 넘긴다
+  {
+    slug: DOCTOR_SLUG,
+    categorySlug: "clinic",
+    authorSlug: "weflow",
+    title: "AI가 믿는 의료진 소개 페이지, 이렇게 쓰세요",
+    summary:
+      "검색엔진과 AI는 건강 정보를 고를 때 '누가 쓴 글인지'를 중요하게 봅니다. 의료진 소개 페이지에 전문 과목, 경력, 진료 분야를 글자로 정리하고, 블로그 글의 글쓴이와 연결하면 병원 글이 믿을 만한 출처로 읽히기 쉬워집니다.",
+    keyPoints: [
+      "건강 정보는 글쓴이의 전문성이 특히 중요하게 평가됩니다.",
+      "경력·전문 과목은 사진 속 글씨가 아니라 글자로 적습니다.",
+      "블로그 글마다 글쓴이를 의료진 페이지와 연결합니다.",
+      "경력은 사실만, 과장 표현 없이 적어야 의료광고법에도 맞습니다.",
+    ],
+    tags: ["병원 홈페이지", "의료진 소개", "병원 블로그", "AI 검색", "E-E-A-T", "병원 마케팅", "WEFLOW"],
+    sources: [SRC.helpful, SRC.law],
+    faq: [
+      {
+        question: "의료진 사진만 있으면 안 되나요?",
+        answer: "사진은 신뢰를 주지만, 검색엔진과 AI는 사진 속 글씨를 잘 읽지 못합니다. 이름, 전문 과목, 경력은 꼭 글자로도 적어 주세요.",
+      },
+      {
+        question: "경력이 짧은 원장님은 어떻게 쓰나요?",
+        answer: "경력의 길이보다 사실 그대로가 중요합니다. 전문 과목, 수련 병원, 주로 보는 진료 분야를 정확히 적으면 충분합니다.",
+      },
+      {
+        question: "블로그 글을 직원이 쓰면요?",
+        answer: "글쓴이와 내용을 감수한 의료진을 함께 표시하는 방법이 있습니다. 의료 정보의 책임자가 누구인지 드러나는 것이 중요합니다.",
+      },
+    ],
+    related: [AI_SLUG, AD_LAW_SLUG, GEO_SLUG],
+    views: 0,
+    content: lx.doc([
+      lx.p("환자가 \"백내장 수술 후 주의사항\"을 검색하면, 검색엔진과 AI는 수많은 글 중에서 <strong>믿을 만한 글</strong>을 골라야 합니다."),
+      lx.p("건강처럼 삶에 큰 영향을 주는 주제일수록 \"누가 썼는가\"를 더 꼼꼼히 봅니다. 그 답을 보여 주는 곳이 바로 <strong>의료진 소개 페이지</strong>입니다."),
+
+      lx.h2("WHY | 의료 글은 '누가 썼는지'를 봅니다"),
+      lx.p("구글은 글의 신뢰도를 판단할 때 경험·전문성·권위·신뢰(E-E-A-T)를 봅니다. 의료 정보는 그중에서도 전문성이 특히 중요합니다."),
+      lx.p("글 아래에 \"○○○ 원장\"이라고만 적혀 있으면, 검색엔진은 그 사람이 어떤 전문의인지 알 수 없습니다. 의료진 페이지가 그 빈칸을 채워 줍니다."),
+
+      lx.h2("HOW | 의료진 페이지에 꼭 넣을 것"),
+      lx.table([
+        ["항목", "예시"],
+        ["이름 · 직함", "○○○ 대표원장"],
+        ["전문 과목", "안과 전문의"],
+        ["학력 · 수련", "○○대학교 의과대학, ○○병원 안과 전공의"],
+        ["주요 진료 분야", "백내장, 망막 질환"],
+        ["학회 활동", "대한안과학회 정회원"],
+      ]),
+      lx.p("이 정보는 <strong>사진 속 글씨가 아니라 글자</strong>로 적어야 합니다. 경력표를 이미지 한 장으로 올리면 사람은 읽어도 검색엔진과 AI는 읽지 못합니다."),
+
+      lx.h2("CONNECT | 블로그 글과 의료진 페이지를 이어 주세요"),
+      lx.p("블로그 글마다 글쓴이 이름을 누르면 그 원장님의 소개 페이지로 가게 연결하세요. 그러면 \"이 글은 이 전문의가 썼다\"는 정보가 글과 함께 전달됩니다."),
+      checklist("의료진 페이지 점검", [
+        "이름, 전문 과목, 경력이 글자로 적혀 있는지",
+        "주로 보는 진료 분야가 적혀 있는지",
+        "블로그 글의 글쓴이가 의료진 페이지로 연결되는지",
+        "사진에 이름이 담긴 설명(대체 텍스트)이 있는지",
+        "경력이 바뀌면 바로 고칠 수 있는지",
+      ]),
+      callout("caution", "경력은 사실만 적으세요", "'국내 최고', '최초' 같은 표현이나 확인할 수 없는 경력은 의료광고법에 걸릴 수 있습니다. 주의할 표현은 '병원 블로그 의료광고법' 글에 정리했습니다."),
+
+      lx.h2("ANSWER | 정리하면"),
+      lx.p(`의료진 페이지는 병원 글 전체의 신뢰를 받쳐 주는 곳입니다. AI가 어떤 글을 인용하는지는 <a href="/blog/clinic/${AI_SLUG}">AI 검색에 우리 병원이 나오려면?</a>에서 더 자세히 볼 수 있습니다.`),
+      lx.p(`지금 홈페이지가 AI 검색에 얼마나 준비돼 있는지는 <a href="${CHECK_URL}">병원 홈페이지 무료 진단</a>에서 확인할 수 있습니다.`),
     ]),
   },
 ];
