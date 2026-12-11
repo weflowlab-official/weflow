@@ -87,7 +87,7 @@ const SOLUTIONS: Card[] = [
     img: '/images/main/solution/service22.webp',
     imgPos: '40% 45%', // 초록 체크가 있는 쪽을 기준으로
     imgZoom: 1.25,
-    desc: '제작 후에도 책임지는 유지보수와 관리',
+    desc: '오픈 후에도 유지보수 요청에 대응',
     more: { href: '/benefits', label: '혜택 보기' },
   },
   {

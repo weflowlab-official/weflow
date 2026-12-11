@@ -14,7 +14,7 @@ import ServiceCTA from '@/components/service/ServiceCTA'
 
 /** 검색 결과와 카톡 미리보기에 함께 나가는 설명 — 한 군데서 고치면 둘 다 따라간다 */
 const DESCRIPTION =
-  '홈페이지는 만들고 나면 끝이 아닙니다. 통계 관리자 페이지, 1:1 관리 시스템, 상품별 전용 유지보수까지 제작과 함께 제공하는 것들과 다섯 단계 제작 과정을 정리했습니다.'
+  '홈페이지는 만들고 나면 끝이 아닙니다. 통계 관리자 페이지, 1:1 관리 시스템, 오픈 후 유지보수 대응까지 WEFLOW와 함께하면 달라지는 점과 다섯 단계 제작 과정을 정리했습니다.'
 
 export const metadata: Metadata = {
   title: 'WEFLOW 혜택 · WEFLOW',

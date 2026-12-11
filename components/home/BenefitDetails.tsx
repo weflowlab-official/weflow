@@ -83,10 +83,10 @@ const BENEFITS: Benefit[] = [
     img: "/images/service/service22.webp",
   },
   {
-    title: "각 상품별 전용 유지보수",
+    title: "오픈 후 유지보수",
     points: [
-      "3가지 상품별 맞춤 유지보수 제공",
-      "서버·보안 관리 지원",
+      "오픈 후에도 유지보수 요청에 대응",
+      "작업 전 범위와 비용을 먼저 안내",
       "텍스트 문구 / 이미지 수정 지원",
     ],
     img: "/images/benefits/benefits6.webp",

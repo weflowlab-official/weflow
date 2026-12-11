@@ -86,7 +86,7 @@ export const STRENGTH: {
     {
       icon: 'shield',
       title: '꼼꼼한 마무리',
-      desc: '제작 후에도 책임지는\n유지보수와 관리',
+      desc: '오픈 후에도\n유지보수 요청에 대응',
     },
     {
       icon: 'stethoscope',
