@@ -15,6 +15,10 @@ const SRC = {
   daum: { label: "Daum 웹마스터도구", href: "https://webmaster.daum.net", description: "다음 검색에 사이트를 인증하고 사이트맵·RSS·문서 수집을 요청하는 곳." },
   geoPaper: { label: "GEO: Generative Engine Optimization (연구 논문)", href: "https://arxiv.org/abs/2311.09735", description: "생성형 AI 답변에 글이 인용되는 정도를 다룬 연구. GEO 라는 말이 여기서 쓰였다." },
   helpful: { label: "Google 검색 센터 · 유용하고 신뢰할 수 있는 콘텐츠", href: "https://developers.google.com/search/docs/fundamentals/creating-helpful-content", description: "누가 썼는지·경험과 전문성이 드러나는지(E-E-A-T)를 포함해 구글이 신뢰할 만한 글을 판단하는 기준을 안내하는 문서." },
+  chromeHttp: { label: "Google 블로그 · 크롬이 HTTP 사이트를 '안전하지 않음'으로 표시", href: "https://blog.google/products/chrome/milestone-chrome-security-marking-http-not-secure/", description: "2018년 7월 크롬 68부터 HTTPS가 아닌 모든 페이지에 '안전하지 않음' 표시를 띄운다고 알린 구글 공지." },
+  httpsDefault: { label: "Google 블로그 · 크롬 HTTPS 기본 적용", href: "https://blog.google/security/https-by-defau/", description: "2026년 10월 크롬 154부터 '항상 보안 연결 사용'을 기본으로 켜, HTTPS가 아닌 공개 사이트에 들어가기 전에 경고한다고 알린 구글 공지." },
+  httpsSignal: { label: "Google 검색 센터 · HTTPS as a ranking signal", href: "https://developers.google.com/search/blog/2014/08/https-as-ranking-signal", description: "구글이 HTTPS 사용 여부를 검색 순위의 가벼운 신호로 쓴다고 밝힌 2014년 공지." },
+  letsencrypt: { label: "Let's Encrypt", href: "https://letsencrypt.org", description: "HTTPS에 필요한 인증서를 무료로 발급하는 비영리 인증기관." },
   indexnow: { label: "IndexNow", href: "https://www.indexnow.org", description: "글을 올리거나 고쳤을 때 참여 검색엔진에 바로 알리는 공개 규약 안내." },
 };
 
@@ -45,6 +49,7 @@ const COMBINE_SLUG = "homepage-web-blog-geo";
 const ERA_SLUG = "hospital-homepage-renewal-era";
 const HANDOVER_SLUG = "hospital-homepage-contract-end-handover";
 const DOCTOR_SLUG = "hospital-doctor-profile-page-ai-trust";
+const HTTPS_SLUG = "hospital-homepage-not-secure-warning";
 // 병원 홈페이지 무료 진단 — 병의원 랜딩의 진단 페이지 (제작 방식·보안·AI 검색 준비도를 본다)
 const CHECK_URL = "/clinic-blog/check";
 
@@ -1459,6 +1464,77 @@ export const clinicGuideArticles: Article[] = [
       lx.h2("ANSWER | 정리하면"),
       lx.p(`의료진 페이지는 병원 글 전체의 신뢰를 받쳐 주는 곳입니다. AI가 어떤 글을 인용하는지는 <a href="/blog/clinic/${AI_SLUG}">AI 검색에 우리 병원이 나오려면?</a>에서 더 자세히 볼 수 있습니다.`),
       lx.p(`지금 홈페이지가 AI 검색에 얼마나 준비돼 있는지는 <a href="${CHECK_URL}">병원 홈페이지 무료 진단</a>에서 확인할 수 있습니다.`),
+    ]),
+  },
+  // ─────────────────────────── 주소창 보안 경고 (HTTPS) ───────────────────────────
+  // 근거는 구글 공식 공지만 쓴다: 크롬 68(2018.7) 'Not secure' 표시, 크롬 154(2026.10) 'Always Use Secure Connections' 기본 적용, 2014 HTTPS 순위 신호.
+  // 한국어 표시 문구는 구글 도움말(answer/95617?hl=ko)에서 확인된 '안전하지 않음'만 쓴다 ('주의 요함'은 공식 문서에서 확인 못 함)
+  {
+    slug: HTTPS_SLUG,
+    categorySlug: "clinic",
+    authorSlug: "weflow",
+    title: "주소창에 보안 경고가 뜨는 병원 홈페이지, 무엇이 문제일까",
+    summary:
+      "병원 홈페이지 주소창에 '안전하지 않음' 표시가 뜬다면 보안 연결(HTTPS)을 쓰지 않는 사이트입니다. 크롬은 2018년부터 이런 사이트에 경고를 띄웠고, 2026년 10월부터는 들어가기 전에 한 번 더 묻습니다. 보안 인증서를 달고 주소를 HTTPS로 바꾸면 해결됩니다.",
+    keyPoints: [
+      "경고는 홈페이지가 보안 연결(HTTPS)을 쓰지 않을 때 뜹니다.",
+      "크롬은 2026년 10월부터 이런 사이트에 들어가기 전에 경고합니다.",
+      "상담 폼에 적은 내용이 암호화되지 않은 채 오갈 수 있습니다.",
+      "보안 인증서를 달고 모든 주소를 HTTPS로 옮기면 해결됩니다.",
+    ],
+    tags: ["병원 홈페이지", "HTTPS", "SSL 인증서", "안전하지 않음", "홈페이지 보안", "병원 홈페이지 관리", "WEFLOW"],
+    sources: [SRC.chromeHttp, SRC.httpsDefault, SRC.httpsSignal, SRC.letsencrypt],
+    faq: [
+      {
+        question: "경고가 떠도 홈페이지는 열리지 않나요?",
+        answer: "열립니다. 다만 환자는 들어오기 전이나 들어온 뒤에 '안전하지 않음' 표시를 먼저 보게 됩니다. 크롬 154부터는 처음 들어갈 때 계속할지 묻는 화면이 나옵니다.",
+      },
+      {
+        question: "보안 인증서는 비싼가요?",
+        answer: "무료 인증서도 있습니다. Let's Encrypt 같은 기관이 무료로 발급하고, 많은 호스팅 업체가 이를 자동으로 달아 줍니다. 지금 업체에 HTTPS 적용이 되는지 먼저 물어보세요.",
+      },
+      {
+        question: "'연결이 비공개로 설정되어 있지 않습니다'라는 화면은 다른 문제인가요?",
+        answer: "네, 그 화면은 보안 인증서가 있지만 만료됐거나 설정이 잘못됐을 때 주로 나옵니다. 인증서를 새로 받거나 설정을 고쳐야 하니 업체에 바로 알려 주세요.",
+      },
+    ],
+    related: [PRIVACY_SLUG, RENEWAL_SLUG, GNUBOARD_SLUG],
+    views: 0,
+    content: lx.doc([
+      lx.p("병원 홈페이지를 열었는데 주소창 왼쪽에 <strong>'안전하지 않음'</strong>이라는 표시가 보인다면, 환자도 같은 화면을 보고 있습니다."),
+      lx.p("이 표시는 홈페이지가 <strong>보안 연결(HTTPS)</strong>을 쓰지 않는다는 뜻입니다. 무엇이 문제이고 어떻게 고치는지 정리했습니다."),
+
+      lx.h2("WHY | 왜 경고가 뜰까요"),
+      lx.p("주소가 https://가 아니라 http://로 시작하는 사이트는 화면과 입력한 내용이 암호화되지 않은 채 오갑니다. 크롬은 2018년 7월(크롬 68)부터 이런 페이지마다 '안전하지 않음' 표시를 띄우고 있습니다."),
+      lx.p("구글은 여기서 한 걸음 더 나아가, <strong>2026년 10월 크롬 154부터</strong> '항상 보안 연결 사용' 설정을 기본으로 켠다고 발표했습니다. HTTPS가 아닌 공개 사이트에 처음 들어갈 때 계속할지 먼저 묻는 화면이 나옵니다."),
+
+      lx.h2("RISK | 병원 홈페이지라서 더 신경 써야 할 점"),
+      lx.table([
+        ["무엇이", "어떻게 되나"],
+        ["상담·예약 폼", "이름, 연락처, 증상이 암호화되지 않은 채 전송될 수 있음"],
+        ["환자의 첫인상", "들어오기 전부터 '안전하지 않음' 경고를 보게 됨"],
+        ["검색", "구글은 HTTPS 사용 여부를 순위의 가벼운 신호로 씀"],
+      ]),
+      lx.p(`특히 온라인 상담처럼 환자가 건강 정보를 적는 곳이 있다면 보안 연결은 기본입니다. 상담 기록을 어떻게 보관해야 하는지는 <a href="/blog/clinic/${PRIVACY_SLUG}">온라인상담 개인정보</a> 글에 정리했습니다.`),
+
+      lx.h2("CHECK | 우리 병원 홈페이지 확인하는 법"),
+      steps("1분 점검", [
+        ["주소 확인", "크롬에서 홈페이지를 열고 주소창 왼쪽을 봅니다. '안전하지 않음'이 보이거나, 아이콘을 눌렀을 때 비공개 연결을 쓰지 않는다고 나오면 HTTPS가 아닙니다."],
+        ["http로도 들어가 보기", "주소 앞을 http://로 바꿔 입력했을 때 https://로 자동으로 넘어가는지 봅니다. 넘어가지 않으면 설정이 덜 된 것입니다."],
+        ["상담 페이지 확인", "첫 화면뿐 아니라 상담·예약 페이지도 같은 방법으로 확인합니다."],
+      ]),
+
+      lx.h2("FIX | 이렇게 고칩니다"),
+      checklist("업체에 요청할 것", [
+        "홈페이지에 보안 인증서(SSL/TLS)를 달아 달라",
+        "http:// 주소로 들어와도 https://로 넘어가게 해 달라",
+        "인증서가 만료되기 전에 자동으로 갱신되게 해 달라",
+      ]),
+      callout("tip", "인증서는 무료로도 받을 수 있습니다", "Let's Encrypt 같은 기관이 인증서를 무료로 발급하고, 많은 호스팅 업체가 이를 자동으로 달아 줍니다. 업체가 적용이 어렵다고 한다면 홈페이지 구조가 오래됐다는 신호일 수 있습니다."),
+
+      lx.h2("ANSWER | 정리하면"),
+      lx.p(`주소창 경고는 홈페이지가 보안 연결을 쓰지 않는다는 표시이고, 인증서를 달면 해결됩니다. 경고가 뜨는 홈페이지라면 다른 부분도 오래됐을 수 있으니 <a href="/blog/clinic/${RENEWAL_SLUG}">병원 홈페이지 리뉴얼, 언제 해야 할까?</a>도 함께 확인해 보세요.`),
+      lx.p(`지금 홈페이지의 보안 상태는 <a href="${CHECK_URL}">병원 홈페이지 무료 진단</a>에서 주소만 넣어 확인할 수 있습니다.`),
     ]),
   },
 ];
