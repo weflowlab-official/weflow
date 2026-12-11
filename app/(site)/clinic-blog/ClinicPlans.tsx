@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import PlanCard from '@/components/PlanCard'
 import PlanButton from './PlanButton'
-import { CLINIC_PLANS as PLANS, CLINIC_PLAN_NOTE as NOTE, CLINIC_FEATURE_LINKS as LINKS } from './plans'
+import { CLINIC_PLANS as PLANS, CLINIC_FEATURE_LINKS as LINKS } from './plans'
 
 /**
  * 제작 플랜 & 가격 안내 — PREMIER(웹블로그) / SIGNATURE(홈페이지) / ALL-IN-ONE(둘 다, 추천) 카드 세 장.
@@ -40,7 +40,6 @@ export default function ClinicPlans({ children, general = false, cta }: { childr
               title={p.name}
               subtitle={p.tagline}
               price={p.price}
-              foot={NOTE}
               features={general ? GENERAL_FEATURES[i] : p.features.map(f => (LINKS[f] ? { text: f, href: LINKS[f] } : f))}
               highlight={p.best}
               tagLabel="추천"

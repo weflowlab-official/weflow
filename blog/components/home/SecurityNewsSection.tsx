@@ -26,7 +26,7 @@ const NEW = [
   "대기업 서비스에도 쓰이는 React·Next.js로 만듭니다",
   "페이지를 미리 만들어 두고 전 세계 서버망(CDN)에서 내보냅니다",
   "모든 페이지가 보안 연결(HTTPS)로 열립니다",
-  "서버·보안 업데이트는 WEFLOW 월 운영관리에서 계속 챙깁니다",
+  "서버를 직접 관리할 필요가 없는 클라우드에서 운영합니다",
 ];
 
 export function SecurityNewsSection() {

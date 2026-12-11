@@ -20,7 +20,7 @@ import ClinicPlans from './ClinicPlans'
 import QuickQuote from './QuickQuote'
 import { AiSearchScene, PlatformDropScene, type Line } from './Scenes'
 import { CLINIC_RESULTS } from './SearchMock'
-import { CLINIC_PLANS, CLINIC_PLAN_NOTE } from './plans'
+import { CLINIC_PLANS } from './plans'
 
 /**
  * 병의원 전용 웹블로그 홍보 페이지 — /clinic-blog
@@ -78,8 +78,8 @@ const CLINIC_PLANS_JSON_LD = {
       '@type': 'Offer',
       name: `${p.name} (${p.tagline})`,
       category: '병의원 홈페이지 제작',
-      // 화면 카드의 구성 목록과 가격 아래 단서 줄을 그대로 옮긴다. 금액은 '~부터'인 시작 가격이다
-      description: [p.features.join(' · '), `제작 시작 가격 · ${CLINIC_PLAN_NOTE}`].join(' / '),
+      // 화면 카드의 구성 목록을 그대로 옮긴다. 금액은 '~부터'인 시작 가격이다
+      description: [p.features.join(' · '), '제작 시작 가격'].join(' / '),
       url: 'https://weflowlab.kr/clinic-blog#plans',
       availability: 'https://schema.org/InStock',
       ...(won(p.price) > 0

@@ -53,7 +53,7 @@ export const POINTS: { Icon: LucideIcon; title: string; desc: ReactNode; img: st
     {
       Icon: Wrench,
       title: "지속 가능한 운영",
-      desc: "제작 이후에도 장애 대응과 유지보수를 끝까지 책임집니다.",
+      desc: "오픈 이후에도 수정·유지보수 요청에 빠르게 대응합니다.",
       img: "/images/about/about8.webp",
     },
   ];

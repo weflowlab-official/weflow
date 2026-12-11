@@ -56,16 +56,6 @@ const COMPARE: { group: string; rows: { label: string; desc?: string; cells: Cel
     ],
   },
   {
-    group: "월 운영관리",
-    rows: [
-      { label: "서버 관리", cells: ALL },
-      { label: "보안 관리", cells: ALL },
-      { label: "정기 점검", cells: ALL },
-      { label: "수정", desc: "문구·사진·링크 등 경미한 수정", cells: ALL },
-      { label: "장애 대응", cells: ALL },
-    ],
-  },
-  {
     group: "제작 비용",
     rows: [{ label: "금액", desc: "VAT 별도", cells: makePlans.map((p) => p.price) }],
   },

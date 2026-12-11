@@ -9,7 +9,7 @@
  * 글을 올리거나 고치면 저장 훅(blog/lib/revalidate.ts)이 이 파일을 바로 다시 만든다. revalidate(하루)는 그 훅이 못 돈 경우의 대비다. 글을 못 읽어 오면(DB 오류 등) 글 목록만 빼고 나머지는 그대로 내보낸다.
  */
 import { makePlans, renewPlan, type MakePlan } from '@/data/pricing'
-import { CLINIC_PLANS, CLINIC_PLAN_NOTE } from '@/app/(site)/clinic-blog/plans'
+import { CLINIC_PLANS } from '@/app/(site)/clinic-blog/plans'
 import { getAllPosts, getCategories } from '@/blog/lib/payload'
 
 const BASE = 'https://weflowlab.kr'
@@ -54,7 +54,7 @@ async function blogSection(): Promise<string> {
 
 const body = (blog: string) => `# WEFLOW (위플로우)
 
-> 홈페이지·랜딩페이지·웹블로그 제작과 오픈 후 월 운영관리를 함께 맡는 대한민국 홈페이지 제작 업체.
+> 홈페이지·랜딩페이지·웹블로그를 제작하는 대한민국 홈페이지 제작 업체.
 > 만들어 주고 끝내지 않고, 문의가 들어오는 구조까지 설계하는 것을 내세운다.
 
 - 사업자등록번호: 884-07-03480
@@ -66,7 +66,7 @@ const body = (blog: string) => `# WEFLOW (위플로우)
 
 ${planLines}
 
-모든 플랜에 월 운영관리(서버·보안 관리, 정기 점검, 수정, 장애 대응 등)가 들어 있다.
+서버(호스팅)와 도메인은 고객 명의로 두며, 호스팅 요금은 고객이 직접 결제한다. 오픈 이후 수정·유지보수는 요청 건별로 비용을 안내한 뒤 진행한다.
 관리자 페이지는 LANDING·BRAND 는 희망 시, SIGNATURE 는 맞춤형으로 제공한다. 모든 금액은 VAT 별도이다.
 홈페이지 리뉴얼은 기존 사이트 규모에 따라 금액을 협의한다.
 
@@ -76,7 +76,7 @@ ${planLines}
 
 ${clinicPlanLines}
 
-금액은 제작 시작 가격이며 ${CLINIC_PLAN_NOTE}.
+금액은 제작 시작 가격이다.
 
 ## 주요 페이지
 
