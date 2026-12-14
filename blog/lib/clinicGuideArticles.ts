@@ -20,6 +20,7 @@ const SRC = {
   httpsSignal: { label: "Google 검색 센터 · HTTPS as a ranking signal", href: "https://developers.google.com/search/blog/2014/08/https-as-ranking-signal", description: "구글이 HTTPS 사용 여부를 검색 순위의 가벼운 신호로 쓴다고 밝힌 2014년 공지." },
   letsencrypt: { label: "Let's Encrypt", href: "https://letsencrypt.org", description: "HTTPS에 필요한 인증서를 무료로 발급하는 비영리 인증기관." },
   indexnow: { label: "IndexNow", href: "https://www.indexnow.org", description: "글을 올리거나 고쳤을 때 참여 검색엔진에 바로 알리는 공개 규약 안내." },
+  naverSeo: { label: "네이버 서치어드바이저 · 검색엔진 최적화 기본", href: "https://searchadvisor.naver.com/guide/seo-basic-intro", description: "사이트 등록·소유 확인, robots.txt, 사이트맵·RSS 제출, 검색 반영 확인까지 네이버가 직접 정리한 기본 가이드." },
 };
 
 const callout = (variant: "tip" | "caution" | "summary", title: string, text: string) => lx.block({ blockType: "callout", variant, title, text });
@@ -50,6 +51,7 @@ const ERA_SLUG = "hospital-homepage-renewal-era";
 const HANDOVER_SLUG = "hospital-homepage-contract-end-handover";
 const DOCTOR_SLUG = "hospital-doctor-profile-page-ai-trust";
 const HTTPS_SLUG = "hospital-homepage-not-secure-warning";
+const NAVER_SA_SLUG = "hospital-homepage-naver-search-advisor";
 // 병원 홈페이지 무료 진단 — 병의원 랜딩의 진단 페이지 (제작 방식·보안·AI 검색 준비도를 본다)
 const CHECK_URL = "/clinic-blog/check";
 
@@ -1535,6 +1537,72 @@ export const clinicGuideArticles: Article[] = [
       lx.h2("ANSWER | 정리하면"),
       lx.p(`주소창 경고는 홈페이지가 보안 연결을 쓰지 않는다는 표시이고, 인증서를 달면 해결됩니다. 경고가 뜨는 홈페이지라면 다른 부분도 오래됐을 수 있으니 <a href="/blog/clinic/${RENEWAL_SLUG}">병원 홈페이지 리뉴얼, 언제 해야 할까?</a>도 함께 확인해 보세요.`),
       lx.p(`지금 홈페이지의 보안 상태는 <a href="${CHECK_URL}">병원 홈페이지 무료 진단</a>에서 주소만 넣어 확인할 수 있습니다.`),
+    ]),
+  },
+  // ─────────────────────────── 네이버 서치어드바이저 등록 ───────────────────────────
+  // 근거는 네이버 서치어드바이저 공식 가이드(seo-basic-intro)만 쓴다: 호스트 단위 등록, meta 태그·HTML 파일 소유 확인,
+  // 검색로봇 Yeti, '요청-사이트맵 제출'·'요청-RSS 제출' 메뉴, site: 확인, noindex 제외.
+  {
+    slug: NAVER_SA_SLUG,
+    categorySlug: "clinic",
+    authorSlug: "weflow",
+    title: "네이버에 병원 홈페이지가 안 나올 때, 서치어드바이저 등록부터",
+    summary:
+      "네이버에서 병원 이름을 검색해도 홈페이지가 안 나온다면, 네이버 서치어드바이저에 사이트가 등록돼 있는지부터 확인하세요. 사이트 등록과 소유 확인, 사이트맵 제출까지 하면 네이버 검색로봇이 홈페이지를 찾아올 수 있습니다.",
+    keyPoints: [
+      "네이버 서치어드바이저는 네이버 검색에 사이트를 알리는 무료 도구입니다.",
+      "사이트를 등록하고 소유 확인을 한 뒤 사이트맵과 RSS를 제출합니다.",
+      "등록한 뒤에는 네이버에서 site:병원주소로 반영됐는지 확인할 수 있습니다.",
+    ],
+    tags: ["네이버 서치어드바이저", "병원 홈페이지", "네이버 검색 등록", "사이트맵", "병원 홈페이지 관리", "웹블로그"],
+    sources: [SRC.naverSeo, SRC.naver],
+    faq: [
+      {
+        question: "등록하면 네이버 상단에 나오나요?",
+        answer: "아닙니다. 등록은 네이버가 홈페이지를 찾아올 수 있게 하는 일이고, 순위는 네이버가 정합니다. 다만 등록하지 않으면 검색에 잘 잡히지 않을 수 있습니다.",
+      },
+      {
+        question: "등록하고 얼마나 지나야 나오나요?",
+        answer: "반영 시점은 네이버가 정해서 미리 알 수 없습니다. 네이버 검색창에 site:병원주소를 넣어 반영됐는지 확인해 보세요.",
+      },
+      {
+        question: "직접 하기 어려운데 어떻게 하나요?",
+        answer: "소유 확인과 사이트맵 제출은 홈페이지 코드나 파일을 다뤄야 해서, 홈페이지를 만든 업체에 요청하는 것이 보통입니다. 등록에 쓴 네이버 계정은 병원 계정으로 해 달라고 하세요.",
+      },
+    ],
+    related: [BING_SLUG, IMAGE_SLUG, COMPANY_SLUG],
+    views: 0,
+    content: lx.doc([
+      lx.p("네이버에서 병원 이름을 검색했는데 홈페이지가 안 보인다면, 홈페이지가 <strong>네이버에 등록돼 있지 않아서</strong>일 수 있습니다."),
+      lx.p("네이버 검색에 사이트를 알리는 곳이 <strong>네이버 서치어드바이저</strong>입니다. 네이버 공식 가이드를 바탕으로 확인하는 법과 등록 순서를 정리했습니다."),
+
+      lx.h2("CHECK | 우리 병원은 네이버에 잡혀 있을까"),
+      lx.p("네이버 검색창에 <strong>site:병원주소</strong>를 넣어 보세요. 예를 들어 주소가 example.com이면 <strong>site:example.com</strong>입니다. 네이버 공식 가이드도 이 방법으로 검색 반영 여부를 확인하라고 안내합니다."),
+      lx.p("우리 병원 페이지가 나오면 네이버가 이미 홈페이지를 알고 있는 것이고, 결과가 없거나 몇 개 안 된다면 아래 순서대로 점검해 보세요."),
+
+      lx.h2("HOW | 서치어드바이저 등록 순서"),
+      steps("네이버 공식 가이드 순서", [
+        ["사이트 등록", "서치어드바이저 웹마스터 도구에 병원 홈페이지 주소를 등록합니다. www.병원주소처럼 호스트 단위로만 등록할 수 있습니다."],
+        ["소유 확인", "우리 사이트가 맞는지 확인받는 단계입니다. 홈페이지에 확인용 meta 태그를 넣거나, 확인용 HTML 파일을 올리는 두 가지 방법이 있습니다."],
+        ["검색로봇 허용", "robots.txt와 방화벽에서 네이버 검색로봇(Yeti)을 막고 있지 않은지 확인합니다."],
+        ["사이트맵·RSS 제출", "웹마스터 도구의 '요청 - 사이트맵 제출'과 '요청 - RSS 제출' 메뉴에서 제출합니다. 새 글이 생겨도 네이버가 찾아갈 수 있게 해 줍니다."],
+      ]),
+      callout("tip", "등록 계정은 병원 명의로", "업체 직원 계정으로 등록하면 업체가 바뀔 때 다시 해야 합니다. 병원 네이버 계정으로 등록하고, 업체는 작업만 하도록 요청하세요."),
+
+      lx.h2("FIX | 등록했는데도 안 나온다면"),
+      lx.p("네이버 가이드는 등록한 뒤에도 검색에 안 나올 때 아래를 확인하라고 안내합니다."),
+      checklist("업체에 확인할 것", [
+        "페이지에 noindex 표시가 들어가 있지 않은지 (noindex가 있는 페이지는 검색에서 빠집니다)",
+        "robots.txt나 방화벽이 네이버 검색로봇(Yeti)을 막고 있지 않은지",
+        "페이지 내용이 전부 자바스크립트로만 그려지지 않는지",
+        "사이트맵 안의 주소가 등록한 사이트 주소와 같은지",
+        "모든 페이지 제목이 똑같지 않은지",
+      ]),
+      lx.p(`글자가 이미지 안에만 있는 홈페이지도 검색로봇이 내용을 읽기 어렵습니다. <a href="/blog/clinic/${IMAGE_SLUG}">병원 홈페이지가 통이미지면 검색에 안 나오는 이유</a>도 함께 확인해 보세요.`),
+
+      lx.h2("ANSWER | 정리하면"),
+      lx.p("네이버 서치어드바이저 등록은 네이버가 병원 홈페이지를 찾아오게 하는 첫 단계입니다. 등록과 사이트맵 제출까지 해 두면, 이후에 올리는 글도 네이버가 찾아갈 수 있습니다."),
+      lx.p(`ChatGPT나 카카오톡 검색까지 생각한다면 <a href="/blog/clinic/${BING_SLUG}">빙(Bing)과 다음 등록</a>도 함께 해 두세요. 지금 홈페이지의 검색 준비 상태는 <a href="${CHECK_URL}">병원 홈페이지 무료 진단</a>에서 확인할 수 있습니다.`),
     ]),
   },
 ];
