@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import {
   ShieldAlert, Sparkles, Search, Gauge, Smartphone, MessageCircle,
   Lock, ArrowRight, Phone, Globe, RotateCcw, Check, ClipboardList,
@@ -10,6 +11,7 @@ import { HONEYPOT_FIELD, wasSaved } from '@/lib/leadInput'
 import { attributionLine } from '@/lib/attribution'
 import { trackNaverLead } from '@/lib/naverConversion'
 import { trackGoogleLead } from '@/lib/googleConversion'
+import { showSuccessUrl } from '@/lib/successUrl'
 import { formatPhone, isValidPhone } from '@/lib/phone'
 
 /**
@@ -36,6 +38,9 @@ const CATEGORY_META: { key: CatKey; label: string; Icon: typeof Gauge }[] = [
   { key: 'contact', label: '문의 동선', Icon: MessageCircle },
 ]
 const FREE_KEY: CatKey = 'tech'
+
+// 완료 주소(/clinic-blog/success/check)에서 새로고침해도 전체 결과를 보여 주려고 이 탭에만 잠깐 남겨 두는 진단 결과 (연락처는 담지 않는다)
+const RESULT_KEY = 'weflow_clinic_check_result'
 
 const LOADING_STEPS = ['사이트 접속 확인', '제작 기술 및 보안 확인', 'AI 검색 준비도 분석', '리포트 작성']
 
@@ -67,7 +72,9 @@ function useCountUp(target: number, run: boolean) {
   return value
 }
 
-export default function CheckClient() {
+/** completed: 완료 주소를 새로 열었을 때(새로고침) — 남겨 둔 결과를 전부 열어 보여 주고, 폼 자리에 완료 문구를 띄운다 */
+export default function CheckClient({ completed = false }: { completed?: boolean }) {
+  const router = useRouter()
   const [url, setUrl] = useState('')
   const [phase, setPhase] = useState<'idle' | 'loading' | 'done'>('idle')
   const [step, setStep] = useState(0)
@@ -76,6 +83,7 @@ export default function CheckClient() {
   const [result, setResult] = useState<Result | null>(null)
 
   const [unlocked, setUnlocked] = useState(false)
+  const [saved, setSaved] = useState(completed) // 신청이 실제로 저장됐는지 — 폼 자리 문구가 달라진다
   const [lead, setLead] = useState({ name: '', phone: '', agree: false })
   const [honeypot, setHoneypot] = useState('') // 봇 거르개 — 사람은 못 보는 칸
   const [showErrors, setShowErrors] = useState(false)
@@ -106,9 +114,17 @@ export default function CheckClient() {
       inputRef.current?.focus()
       return
     }
+    // 완료 주소에서 다른 주소를 넣으면 진단 화면으로 돌아가 새로 점검한다
+    if (completed) {
+      router.push(`/clinic-blog/check?url=${encodeURIComponent(value)}`)
+      return
+    }
+    // 신청을 마친 뒤 같은 화면에서 다시 점검하면 주소도 진단 주소로 되돌린다
+    if (saved) window.history.pushState(null, '', '/clinic-blog/check')
     setPhase('loading')
     setResult(null)
     setUnlocked(false)
+    setSaved(false)
     setLead({ name: '', phone: '', agree: false })
     setShowErrors(false)
     setNotice('')
@@ -134,12 +150,31 @@ export default function CheckClient() {
 
   // ?url= 로 주소를 들고 오면 바로 점검을 건다 (useSearchParams 를 쓰면 페이지를 Suspense 로 감싸야 해서 window 에서 읽는다)
   useEffect(() => {
+    if (completed) return
     const q = new URLSearchParams(window.location.search).get('url')
     if (!q) return
     setUrl(q)
     void runCheck(q)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // 완료 주소 — 진단 화면이 남긴 결과를 되살린다. phase 가 done 이 되면 위의 효과가 결과 맨 위로 스크롤한다
+  useEffect(() => {
+    if (!completed) return
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(RESULT_KEY) || 'null') as Result | null
+      if (kept?.categories) {
+        setUrl(kept.finalUrl)
+        setResult(kept)
+        setUnlocked(true)
+        setPhase('done')
+        return
+      }
+    } catch {
+      /* 읽지 못하면 아래에서 진단 화면으로 돌려보낸다 */
+    }
+    router.replace('/clinic-blog/check')
+  }, [completed, router])
 
   const phoneOk = isValidPhone(lead.phone)
 
@@ -176,6 +211,9 @@ export default function CheckClient() {
       if (res.ok && wasSaved(await res.json().catch(() => null))) {
         trackNaverLead()
         trackGoogleLead()
+        setSaved(true)
+        showSuccessUrl('/clinic-blog/success/check') // 화면은 그대로, 주소만 완료 주소로
+        sessionStorage.setItem(RESULT_KEY, JSON.stringify(result)) // 새로고침 대비. 저장이 막힌 브라우저면 오류가 나도 아래로 이어진다
       }
     } catch {
       /* 저장이 실패해도 리포트는 열어 준다 — 방문자 경험을 막지 않는다 */
@@ -333,7 +371,7 @@ export default function CheckClient() {
             ) : (
               <div className="ckc-after">
                 <span className="ckc-after-icon"><Check size={22} strokeWidth={3} /></span>
-                <h2>리뉴얼 방향이 궁금하신가요?</h2>
+                <h2>{saved ? '신청이 완료되었습니다' : '리뉴얼 방향이 궁금하신가요?'}</h2>
                 <p>전담 매니저가 진단 결과를 살펴본 뒤, <br className="cb-mo" />빠르게 연락드려 항목별 개선 방향을 안내드리겠습니다.</p>
                 <div className="ckc-after-btns">
                   <a href={`tel:${TEL}`} data-call-location="contact" className="ckc-btn-line"><Phone size={17} fill="currentColor" /> 바로 전화 상담</a>

@@ -185,6 +185,7 @@ export default function ClinicBlogPage() {
         {/* 간편 견적 ① — 가격을 본 직후, 이름·번호만 남기는 짧은 띠 */}
         <QuickQuote
           place="상단"
+          donePath="/clinic-blog/success/quick-top"
           title="어떤 플랜이 맞을지 고민된다면"
           desc={<>이름과 번호만 남겨 주세요. <br className="cb-mo" />우리 병원에 맞는 구성과 견적을 안내해 드립니다.</>}
         />
@@ -236,6 +237,7 @@ export default function ClinicBlogPage() {
       <div className="qq-sec">
         <QuickQuote
           place="중단"
+          donePath="/clinic-blog/success/quick-middle"
           title={<>우리 병원은 <br className="cb-mo" />어떻게 바꿀 수 있을까요?</>}
           desc={<>이름과 번호만 남겨 주세요. <br className="cb-mo" />지금 상태를 보고 맞는 방법을 안내해 드립니다.</>}
         />
@@ -486,36 +488,6 @@ export default function ClinicBlogPage() {
         .cb-field.is-err input { border-color: #e05252; background-color: #fff; }
         .cb-agree.is-err { color: #d64545; }
         .cb-form .cb-btn { width: 100%; padding: 16px; font-size: 1.05rem; }
-        /* 신청 완료 — 체크가 그려지고, 다음에 무슨 일이 일어나는지 세 단계로 보여 준다 */
-        .cb-done { position: relative; overflow: hidden; background: #fff; color: var(--cb-text); border: 1px solid var(--cb-line); box-shadow: 0 24px 60px rgba(17,20,24,.08); border-radius: 24px; padding: 52px 28px 40px; text-align: center; }
-        .cb-done::before { content: ''; position: absolute; left: 50%; top: -120px; width: 420px; height: 260px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(31,99,214,.14), rgba(31,99,214,0)); pointer-events: none; }
-        .cb-done-check { position: relative; width: 76px; height: 76px; margin: 0 auto; }
-        .cb-done-check svg { width: 100%; height: 100%; }
-        .cb-done-check circle { fill: #1f63d6; transform-origin: center; animation: cbDonePop .5s cubic-bezier(.34,1.56,.64,1) both; }
-        .cb-done-check path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: cbDoneDraw .45s ease-out .35s forwards; }
-        .cb-done-check::after { content: ''; position: absolute; inset: 0; border-radius: 50%; animation: cbDoneRing 1.1s ease-out .2s both; }
-        @keyframes cbDonePop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
-        @keyframes cbDoneDraw { to { stroke-dashoffset: 0; } }
-        @keyframes cbDoneRing { from { box-shadow: 0 0 0 0 rgba(31,99,214,.35); } to { box-shadow: 0 0 0 22px rgba(31,99,214,0); } }
-        .cb-done h3 { position: relative; margin: 24px 0 10px; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; }
-        .cb-done > p { position: relative; color: #3a414c; font-weight: 500; margin: 0; line-height: 1.7; }
-        .cb-done-steps { position: relative; list-style: none; padding: 0; margin: 32px auto 0; max-width: 420px; display: grid; grid-template-columns: repeat(3, 1fr); }
-        .cb-done-steps::before { content: ''; position: absolute; top: 15px; left: 16.6%; right: 16.6%; height: 2px; background: linear-gradient(90deg, #1f63d6 0 50%, #e3e7ed 50% 100%); }
-        .cb-done-steps li { position: relative; display: grid; justify-items: center; gap: 8px; font-size: .85rem; font-weight: 700; color: var(--cb-muted); }
-        .cb-done-steps b { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #fff; border: 2px solid #e3e7ed; color: var(--cb-muted); font-size: .85rem; }
-        .cb-done-steps li.is-done { color: var(--cb-text); }
-        .cb-done-steps li.is-done b { background: #1f63d6; border-color: #1f63d6; color: #fff; }
-        .cb-done-steps li.is-now { color: #1f63d6; }
-        /* 진행 단계와 선으로 나누고 넉넉히 띄운다. '.cb-done > p' 의 margin: 0 보다 세게 걸리도록 .cb-done 을 붙였다 */
-        .cb-done .cb-done-more { max-width: 420px; margin: 24px auto 12px; padding-top: 24px; border-top: 1px solid var(--cb-line); font-size: .9rem; font-weight: 600; color: var(--cb-muted); }
-        /* 버튼 두 개 — 휴대폰에서도 가로 두 칸, 같은 폭 */
-        .cb-done-links { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin: 0 auto; }
-        .cb-done-link { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 13px 10px; border-radius: 999px; border: 1.5px solid #d5d9df; font-size: .92rem; font-weight: 700; color: var(--cb-text); text-decoration: none; white-space: nowrap; transition: border-color .15s, color .15s; }
-        @media (max-width: 420px) { .cb-done-links { gap: 8px; } .cb-done-link { padding: 12px 6px; font-size: .84rem; gap: 2px; } .cb-done-link svg { width: 14px; height: 14px; } }
-        .cb-done-link:hover { border-color: #1f63d6; color: #1f63d6; }
-        .cb-done-steps li.is-now b { border-color: #1f63d6; color: #1f63d6; animation: cbDoneNow 1.6s ease-in-out infinite; }
-        @keyframes cbDoneNow { 0%, 100% { box-shadow: 0 0 0 0 rgba(31,99,214,.25); } 50% { box-shadow: 0 0 0 6px rgba(31,99,214,0); } }
-        @media (prefers-reduced-motion: reduce) { .cb-done-check circle, .cb-done-check::after, .cb-done-steps li.is-now b { animation: none; } .cb-done-check path { animation: none; stroke-dashoffset: 0; } }
 
         /* 움직임을 줄여 달라고 설정한 방문자에게는 처음부터 다 보여 준다 */
         @media (prefers-reduced-motion: reduce) {

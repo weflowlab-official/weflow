@@ -1690,6 +1690,12 @@ const PAGE_KO: Record<string, string> = {
   // 병의원 랜딩에서 새 탭으로 여는 두 화면 · 개인정보처리방침 — 빠져 있으면 실제 있는 페이지인데 "없는 주소"로 묶인다
   "/clinic-blog/check": "병의원 진단",
   "/clinic-blog/demo": "관리자 체험",
+  // 문의 완료 화면 — 폼마다 주소가 따로다
+  "/clinic-blog/success/quick-top": "병의원 간편 견적(상단) 완료",
+  "/clinic-blog/success/quick-middle": "병의원 간편 견적(중단) 완료",
+  "/clinic-blog/success/inquiry": "병의원 문의 완료",
+  "/clinic-blog/success/check": "병의원 진단 신청 완료",
+  "/blog/success": "웹블로그 문의 완료",
   "/privacy": "개인정보처리방침",
   "/webblog": "웹블로그란?",
   "/diagnosis": "무료 상담",
@@ -1717,7 +1723,7 @@ function pageName(path: string): string {
 // 이탈 페이지 집계 키 — 웹블로그 글은 글마다 흩어지지 않게 하나로 묶는다 (pageName 이 "웹블로그 글"로 표기)
 function exitKey(path: string): string {
   const clean = path.split(/[?#]/)[0].replace(/\/$/, "");
-  return clean.startsWith("/blog/") ? "/blog/*" : path;
+  return clean.startsWith("/blog/") && clean !== "/blog/success" ? "/blog/*" : path;
 }
 // 경로 → 어느 사이트 영역인지 (메인 사이트 / 병의원 웹블로그 / 웹블로그)
 const AREAS = [

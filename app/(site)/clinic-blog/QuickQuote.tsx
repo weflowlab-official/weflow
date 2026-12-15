@@ -6,6 +6,7 @@ import { HONEYPOT_FIELD, wasSaved } from '@/lib/leadInput'
 import { attributionLine } from '@/lib/attribution'
 import { trackNaverLead } from '@/lib/naverConversion'
 import { trackGoogleLead } from '@/lib/googleConversion'
+import { showSuccessUrl } from '@/lib/successUrl'
 import { formatPhone, isValidPhone } from '@/lib/phone'
 
 /**
@@ -16,9 +17,11 @@ import { formatPhone, isValidPhone } from '@/lib/phone'
  * 관리자 화면에서 구분되게 메모 첫 줄에 '간편 견적 (어디서 남겼는지)' 를 적는다.
  * 한 페이지에 두 번 쓰이므로 입력칸 id 는 useId 로 만든다. 모양(.qq)은 page.tsx 의 <style> 에 있다.
  */
-export default function QuickQuote({ place, title, desc }: {
+export default function QuickQuote({ place, donePath, title, desc }: {
   /** 어디에 놓인 띠인지 — 메모에 남는다 (예: '가격 안내 아래') */
   place: string
+  /** 접수되면 주소창에 표시할 완료 주소 — 띠마다 달라서 어느 쪽 문의인지 주소로 나뉜다 */
+  donePath: string
   title: ReactNode
   desc: ReactNode
 }) {
@@ -62,6 +65,7 @@ export default function QuickQuote({ place, title, desc }: {
       if (wasSaved(await res.json().catch(() => null))) {
         trackNaverLead()
         trackGoogleLead()
+        showSuccessUrl(donePath) // 화면은 그대로, 주소만 완료 주소로
       }
       setDone(true)
     } catch {

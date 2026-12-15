@@ -3,14 +3,16 @@
 // 사이트의 다른 문의와 같은 /api/inquiries 로 보내고, 관리자(/admin) 문의 목록에서 구분되도록 type '웹블로그', source 'blog' 로 남긴다.
 // 진료과목 선택 대신 업종을 직접 입력한다(industry 칸). 문의 유형·예산·참고 사이트는 메모에 한 줄씩 들어간다.
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { IconArrowRight, IconCheck, IconChevronDown } from "@tabler/icons-react";
+import { IconArrowRight, IconChevronDown } from "@tabler/icons-react";
 import HoneypotField from "@/components/HoneypotField";
 import { HONEYPOT_FIELD, wasSaved } from "@/lib/leadInput";
 import { attributionLine } from "@/lib/attribution";
 import { trackNaverLead } from "@/lib/naverConversion";
 import { trackGoogleLead } from "@/lib/googleConversion";
+import { showSuccessUrl } from "@/lib/successUrl";
 import { formatPhone, isValidPhone } from "@/lib/phone";
 import { PLAN_EVENT } from "./PlanButton";
+import { InquiryDone } from "./InquiryDone";
 
 const PLANS = ["웹블로그 + 홈페이지", "웹블로그만", "홈페이지만", "상담 후 결정"];
 
@@ -60,6 +62,14 @@ export function InquiryForm() {
   // 칸별 안내 — 비어 있는 필수 칸 바로 아래에 띄운다. 그 칸을 다시 고치면 지운다
   const [errs, setErrs] = useState<{ name?: string; phone?: string; agree?: string }>({});
   const [done, setDone] = useState(false);
+  const doneRef = useRef<HTMLDivElement>(null);
+
+  // 신청이 끝나면 완료 카드가 화면 가운데 오게 — 폼보다 짧아져 위쪽이 화면 밖에 걸린다 (병의원 폼과 같은 동작)
+  useEffect(() => {
+    if (!done) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    doneRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  }, [done]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -105,6 +115,7 @@ export function InquiryForm() {
       if (wasSaved(await res.json().catch(() => null))) {
         trackNaverLead();
         trackGoogleLead();
+        showSuccessUrl("/blog/success"); // 화면은 그대로, 주소만 완료 주소로
       }
       setDone(true);
     } catch {
@@ -116,27 +127,9 @@ export function InquiryForm() {
 
   if (done) {
     return (
-      <div role="status" className="rounded-[20px] border border-neutral-200 bg-white px-6 py-12 text-center shadow-[0_12px_40px_0_var(--brand-primary-10)] md:px-10 md:py-16">
-        <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary text-white">
-          <IconCheck className="size-8" stroke={3} />
-        </span>
-        <h3 className="mt-5 text-xl font-bold text-foreground md:text-2xl">{name.trim()}님, 신청이 접수됐어요</h3>
-        <p className="mt-2 text-base leading-relaxed text-neutral-600">
-          남겨 주신 연락처로
-          <br />
-          담당자가 확인 후 직접 연락드릴게요.
-        </p>
-        {/* 지금 어디쯤인지 — 신청은 끝났고, 다음은 담당자 연락 */}
-        <ol className="mx-auto mt-8 flex max-w-sm justify-between text-sm">
-          {["신청 완료", "담당자 연락", "맞춤 구성 안내"].map((t, i) => (
-            <li key={t} className={`flex flex-col items-center gap-1.5 ${i === 0 ? "text-primary" : i === 1 ? "font-semibold text-foreground" : "text-neutral-400"}`}>
-              <b className={`flex size-8 items-center justify-center rounded-full text-sm ${i === 0 ? "bg-primary text-white" : i === 1 ? "border-2 border-primary text-primary" : "border border-neutral-300"}`}>
-                {i === 0 ? "✓" : i + 1}
-              </b>
-              {t}
-            </li>
-          ))}
-        </ol>
+      // scroll-mt: 위에 붙어 있는 헤더 높이만큼 빼고 가운데를 잡는다
+      <div ref={doneRef} className="scroll-mt-20">
+        <InquiryDone name={name.trim()} />
       </div>
     );
   }

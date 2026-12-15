@@ -1,13 +1,15 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import HoneypotField from '@/components/HoneypotField'
 import { HONEYPOT_FIELD, wasSaved } from '@/lib/leadInput'
 import { attributionLine } from '@/lib/attribution'
 import { trackNaverLead } from '@/lib/naverConversion'
 import { trackGoogleLead } from '@/lib/googleConversion'
+import { showSuccessUrl } from '@/lib/successUrl'
 import { formatPhone, isValidPhone } from '@/lib/phone'
 import { PLAN_EVENT } from './PlanButton'
+import DoneCard from './DoneCard'
 
 /**
  * 병의원 웹블로그 상담 신청 폼 — 일반 문의와 같은 /api/inquiries 로 보낸다.
@@ -109,6 +111,7 @@ export default function InquiryForm() {
       if (wasSaved(await res.json().catch(() => null))) {
         trackNaverLead()
         trackGoogleLead()
+        showSuccessUrl('/clinic-blog/success/inquiry') // 화면은 그대로, 주소만 완료 주소로
       }
       setDone(true)
     } catch {
@@ -120,31 +123,8 @@ export default function InquiryForm() {
 
   if (done) {
     return (
-      <div id="contact-form" className="cb-done" role="status">
-        {/* 파란 동그라미가 톡 튀어나오고, 그 위에 체크가 그려진다 */}
-        <div className="cb-done-check" aria-hidden="true">
-          <svg viewBox="0 0 76 76">
-            <circle cx="38" cy="38" r="38" />
-            <path d="M24 39l9 9 19-19" />
-          </svg>
-        </div>
-        <h3>{name.trim()}님, 신청이 접수됐어요</h3>
-        <p>
-          남겨 주신 연락처로<br />
-          담당자가 확인 후 직접 연락드릴게요.
-        </p>
-        {/* 지금 어디쯤인지 — 신청은 끝났고, 다음은 담당자 연락 */}
-        <ol className="cb-done-steps">
-          <li className="is-done"><b>✓</b>신청 완료</li>
-          <li className="is-now"><b>2</b>담당자 연락</li>
-          <li><b>3</b>맞춤 구성 안내</li>
-        </ol>
-        {/* 신청이 끝난 뒤라 바깥으로 보내도 괜찮다 — 메인 사이트와 전 업종 웹블로그, 둘 다 새 탭으로 연다 */}
-        <p className="cb-done-more">WEFLOW가 궁금하다면?</p>
-        <div className="cb-done-links">
-          <a href="/" target="_blank" rel="noopener noreferrer" className="cb-done-link">WEFLOW 홈페이지 <ArrowUpRight size={16} /></a>
-          <a href="/blog" target="_blank" rel="noopener noreferrer" className="cb-done-link">전 업종 웹블로그 <ArrowUpRight size={16} /></a>
-        </div>
+      <div id="contact-form">
+        <DoneCard name={name.trim()} />
       </div>
     )
   }
