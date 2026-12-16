@@ -21,6 +21,10 @@ const SRC = {
   letsencrypt: { label: "Let's Encrypt", href: "https://letsencrypt.org", description: "HTTPS에 필요한 인증서를 무료로 발급하는 비영리 인증기관." },
   indexnow: { label: "IndexNow", href: "https://www.indexnow.org", description: "글을 올리거나 고쳤을 때 참여 검색엔진에 바로 알리는 공개 규약 안내." },
   naverSeo: { label: "네이버 서치어드바이저 · 검색엔진 최적화 기본", href: "https://searchadvisor.naver.com/guide/seo-basic-intro", description: "사이트 등록·소유 확인, robots.txt, 사이트맵·RSS 제출, 검색 반영 확인까지 네이버가 직접 정리한 기본 가이드." },
+  openaiBots: { label: "OpenAI · 크롤러 안내", href: "https://developers.openai.com/api/docs/bots", description: "챗GPT 검색용 로봇(OAI-SearchBot)과 학습용 로봇(GPTBot)의 역할과 robots.txt 설정법을 안내하는 OpenAI 공식 문서." },
+  perplexityBots: { label: "Perplexity · 크롤러 안내", href: "https://docs.perplexity.ai/guides/bots", description: "퍼플렉시티 검색 결과에 사이트를 보여 주는 로봇(PerplexityBot)을 설명하는 공식 문서." },
+  googleAiControl: { label: "Google 검색 센터 · 생성형 AI 콘텐츠 제어", href: "https://developers.google.com/search/docs/fundamentals/gen-ai-controls", description: "구글 AI 기능에 내 사이트 내용이 쓰이는 범위를 정하는 방법을 정리한 구글 문서." },
+  robotsTxt: { label: "Google 검색 센터 · robots.txt 만들기", href: "https://developers.google.com/search/docs/crawling-indexing/robots/create-robots-txt", description: "robots.txt 파일의 위치와 작성 규칙을 예시와 함께 안내하는 구글 문서." },
 };
 
 const callout = (variant: "tip" | "caution" | "summary", title: string, text: string) => lx.block({ blockType: "callout", variant, title, text });
@@ -52,6 +56,7 @@ const HANDOVER_SLUG = "hospital-homepage-contract-end-handover";
 const DOCTOR_SLUG = "hospital-doctor-profile-page-ai-trust";
 const HTTPS_SLUG = "hospital-homepage-not-secure-warning";
 const NAVER_SA_SLUG = "hospital-homepage-naver-search-advisor";
+const ROBOTS_SLUG = "ai-crawler-robots-txt-geo";
 // 병원 홈페이지 무료 진단 — 병의원 랜딩의 진단 페이지 (제작 방식·보안·AI 검색 준비도를 본다)
 const CHECK_URL = "/clinic-blog/check";
 
@@ -1603,6 +1608,80 @@ export const clinicGuideArticles: Article[] = [
       lx.h2("ANSWER | 정리하면"),
       lx.p("네이버 서치어드바이저 등록은 네이버가 병원 홈페이지를 찾아오게 하는 첫 단계입니다. 등록과 사이트맵 제출까지 해 두면, 이후에 올리는 글도 네이버가 찾아갈 수 있습니다."),
       lx.p(`ChatGPT나 카카오톡 검색까지 생각한다면 <a href="/blog/clinic/${BING_SLUG}">빙(Bing)과 다음 등록</a>도 함께 해 두세요. 지금 홈페이지의 검색 준비 상태는 <a href="${CHECK_URL}">병원 홈페이지 무료 진단</a>에서 확인할 수 있습니다.`),
+    ]),
+  },
+  // ─────────────────────────── AI 로봇 차단 점검 (robots.txt) ───────────────────────────
+  // 업종 공통 글이라 카테고리는 가이드. 근거는 공식 문서만 쓴다 (2026-12-16 확인):
+  // OpenAI bots(OAI-SearchBot·GPTBot 은 서로 독립, 반영 약 24시간), Perplexity bots, Google 생성형 AI 제어·robots.txt 문서, 네이버 가이드(Yeti).
+  // 구글 AI 개요·AI 모드는 Google-Extended 로 막히지 않는다 (서치 콘솔 설정이 따로 있다) — 헷갈리기 쉬우니 고칠 때 주의
+  {
+    slug: ROBOTS_SLUG,
+    categorySlug: "guide",
+    authorSlug: "weflow",
+    title: "우리 홈페이지, AI 로봇을 막고 있진 않나요? (GEO 기본 점검)",
+    summary:
+      "글을 아무리 잘 써도 AI 로봇이 홈페이지에 들어오지 못하면 AI 답변에 쓰이기 어렵습니다. 홈페이지 주소 뒤에 /robots.txt를 붙이면 어떤 로봇을 막고 있는지 바로 확인할 수 있습니다.",
+    keyPoints: [
+      "GEO의 시작은 AI 로봇이 홈페이지에 들어올 수 있게 하는 것입니다.",
+      "주소 뒤에 /robots.txt를 붙이면 막힌 로봇을 확인할 수 있습니다.",
+      "검색용 로봇과 학습용 로봇은 따로 설정할 수 있습니다.",
+    ],
+    tags: ["GEO", "GEO 최적화", "robots.txt", "AI 로봇", "AI 검색 최적화", "챗GPT 노출", "OAI-SearchBot", "홈페이지 관리", "웹블로그"],
+    sources: [SRC.openaiBots, SRC.perplexityBots, SRC.googleAiControl, SRC.robotsTxt, SRC.naverSeo],
+    faq: [
+      {
+        question: "로봇을 허용하면 AI 답변에 바로 나오나요?",
+        answer: "아닙니다. 허용은 AI가 글을 읽을 수 있게 하는 준비이고, 어떤 글을 답변에 쓸지는 AI가 정합니다.",
+      },
+      {
+        question: "AI 학습에는 쓰이지 않게 하면서 챗GPT 검색에는 나올 수 있나요?",
+        answer: "설정할 수 있습니다. OpenAI는 검색용 로봇(OAI-SearchBot)과 학습용 로봇(GPTBot)을 따로 설정할 수 있다고 안내합니다. GPTBot만 막고 OAI-SearchBot은 허용하면 됩니다.",
+      },
+      {
+        question: "robots.txt 파일이 없으면 문제가 되나요?",
+        answer: "파일이 없으면 구글은 막아 둔 곳이 없는 것으로 봅니다. 파일이 없다는 이유로 로봇이 막히지는 않습니다.",
+      },
+    ],
+    related: [GEO_SLUG, BING_SLUG, COMBINE_SLUG],
+    views: 0,
+    content: lx.doc([
+      lx.p("AI 답변에 나오려고 글을 열심히 쓰는데, 정작 홈페이지가 <strong>AI 로봇을 막고 있는 경우</strong>가 있습니다. 로봇이 들어오지 못하면 글을 읽을 수도 없습니다."),
+      lx.p(`GEO(생성형 AI 최적화)를 시작하기 전에 가장 먼저 확인할 부분입니다. GEO가 처음이라면 <a href="/blog/clinic/${GEO_SLUG}">GEO가 뭐예요?</a>를 먼저 읽어 보세요.`),
+
+      lx.h2("CHECK | 1분이면 확인할 수 있습니다"),
+      lx.p("인터넷 주소창에 <strong>홈페이지 주소/robots.txt</strong>를 넣어 보세요. 주소가 example.com이면 <strong>example.com/robots.txt</strong>입니다. 어떤 로봇이 어디까지 들어와도 되는지 적어 둔 안내문이 열립니다."),
+      lx.table([
+        ["이렇게 적혀 있다면", "뜻"],
+        ["User-agent: * 아래에 Disallow: /", "따로 허용한 로봇이 없다면 모든 로봇에게 사이트 전체를 막아 둔 상태"],
+        ["User-agent: OAI-SearchBot 아래에 Disallow: /", "챗GPT 검색 로봇에게 사이트 전체를 막아 둔 상태"],
+        ["Disallow: /admin", "관리자 페이지처럼 특정 경로만 막은 상태"],
+      ]),
+      callout("tip", "빗금 하나의 차이", "Disallow: / 는 사이트 전체를 막는다는 뜻이고, Disallow: 뒤가 비어 있으면 막지 않는다는 뜻입니다."),
+
+      lx.h2("WHAT | 로봇마다 하는 일이 다릅니다"),
+      lx.table([
+        ["로봇 이름", "하는 일"],
+        ["OAI-SearchBot", "챗GPT 검색에 사이트를 보여 주는 로봇"],
+        ["GPTBot", "AI 학습에 쓸 수 있는 글을 모으는 로봇"],
+        ["PerplexityBot", "퍼플렉시티 검색 결과에 사이트를 보여 주는 로봇"],
+        ["Googlebot", "구글 검색 로봇. 구글 AI 답변도 구글 검색을 바탕으로 함"],
+        ["Yeti", "네이버 검색 로봇"],
+      ]),
+      lx.p("OpenAI는 <strong>OAI-SearchBot을 막은 사이트는 챗GPT 검색 답변에 나오지 않는다</strong>고 안내합니다. 단순 링크로는 보일 수 있습니다. 학습에 쓰이는 것이 걱정된다면 GPTBot만 막고 검색 로봇은 열어 둘 수 있습니다."),
+
+      lx.h2("FIX | 막혀 있다면 이렇게 요청하세요"),
+      lx.p("robots.txt는 홈페이지 파일이라 보통 만든 업체가 고칩니다. 아래 내용을 그대로 전달해 보세요."),
+      checklist("업체에 요청할 것", [
+        "robots.txt에서 OAI-SearchBot, PerplexityBot, Googlebot, Yeti를 막고 있지 않은지 확인해 주세요",
+        "서버 방화벽이나 보안 서비스에서 이 로봇들을 차단하고 있지 않은지 확인해 주세요",
+        "관리자 페이지처럼 공개하면 안 되는 경로는 계속 막아 주세요",
+      ]),
+      lx.p("고친 뒤 챗GPT 검색에 반영되기까지는 <strong>약 24시간</strong>이 걸릴 수 있다고 OpenAI는 안내합니다."),
+      callout("caution", "robots.txt는 비밀번호가 아닙니다", "로봇에게 들어오지 말라고 알리는 안내문일 뿐입니다. 고객 정보처럼 숨겨야 하는 페이지는 로그인으로 보호해야 합니다."),
+
+      lx.h2("ANSWER | 문을 연 다음은 읽을 글입니다"),
+      lx.p("로봇이 들어올 수 있게 했다면, 다음은 <strong>읽을 만한 글</strong>이 있어야 합니다. 고객이 자주 묻는 질문에 답하는 글을 홈페이지 주소 아래에 꾸준히 쌓아 보세요."),
+      lx.p(`홈페이지와 글을 한 주소에 모으면 좋은 점은 <a href="/blog/guide/${COMBINE_SLUG}">홈페이지와 웹블로그를 합치면 GEO에 좋은 이유 4가지</a>에 정리했습니다. 병원이라면 <a href="${CHECK_URL}">병원 홈페이지 무료 진단</a>에 주소만 넣어 AI 검색 준비도를 확인할 수 있습니다.`),
     ]),
   },
 ];
