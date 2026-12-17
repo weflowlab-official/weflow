@@ -16,7 +16,6 @@ declare global {
   interface Window {
     wcs_add?: Record<string, string>
     wcs?: {
-      cnv: (type: string, value: string) => unknown
       /** 유입 경로(검색어·리퍼러) 기록 — 첫 로드 때 한 번만 부른다 */
       inflow?: (domain?: string) => void
       /** 전환 신호 — 신청 완료처럼 목표에 도달한 페이지에서 부른다 */

@@ -109,9 +109,9 @@ export default function InquiryForm() {
       }
       // 허니팟에 걸린 요청도 성공으로 답하므로, 실제 저장된 응답에만 전환을 쏜다 (lib/leadInput.ts 참고)
       if (wasSaved(await res.json().catch(() => null))) {
-        trackNaverLead()
         trackGoogleLead()
         showSuccessUrl('/clinic-blog/success/inquiry') // 화면은 그대로, 주소만 완료 주소로
+        trackNaverLead()
       }
       setDone(true)
     } catch {

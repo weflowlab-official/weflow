@@ -1,10 +1,10 @@
 /**
- * 네이버 검색광고 전환 신호 — 상담 신청·예약·점검 리드가 완료된 순간 호출한다.
- * 네이버 전환 유형 "4" = 신청/예약. 광고시스템이 이걸 받아야
- * "어떤 키워드가 실제 신청을 만들었는지"를 광고 쪽에서도 집계하고 입찰을 최적화한다.
+ * 네이버 검색광고 전환 신호 — 상담 신청·예약·점검 리드가 저장된 순간 호출한다.
+ * 모든 폼이 네이버 새 방식(wcs.trans)의 "신청 완료"(lead) 하나로 보낸다.
+ * 옛 방식(wcs.cnv)은 쓰지 않는다 — 같은 유형의 trans 가 한 번이라도 나가면 네이버가 cnv 를 집계에서 뺀다 (2026-12-17 정리).
  *
  * 같은 탭(세션)에서는 한 번만 보낸다 — "추가 신청"·점검 재실행으로 두 번 제출해도
- * 사람은 한 명이므로 전환 수가 부풀지 않게 한다.
+ * 사람은 한 명이므로 전환 수가 부풀지 않게 한다. (폼별로 시험할 때는 폼마다 새 탭에서)
  * 공통 스크립트(components/NaverAds.tsx)가 안 켜져 있으면 조용히 아무것도 안 한다.
  */
 const SENT_KEY = 'weflow_naver_cnv'
@@ -40,14 +40,36 @@ export function takeNaverLeadMark(): boolean {
   }
 }
 
+const RETRY_MS = 250
+const MAX_TRIES = 40 // 최대 10초
+
+/** 완료 주소로 바꾸는 폼은 주소를 바꾼 뒤(showSuccessUrl 다음)에 부른다 — 전환이 완료 주소로 잡히게. */
 export function trackNaverLead(): void {
-  if (typeof window === 'undefined') return
-  try {
-    if (!window.wcs || !window.wcs_do) return
-    if (sessionStorage.getItem(SENT_KEY)) return
-    window.wcs_do({ cnv: window.wcs.cnv('4', '0') })
-    sessionStorage.setItem(SENT_KEY, '1')
-  } catch {
-    /* 광고 스크립트 오류가 신청 완료 화면을 막으면 안 된다 */
+  const WA = process.env.NEXT_PUBLIC_NAVER_WA
+  if (!WA || typeof window === 'undefined') return
+
+  const fire = (): boolean => {
+    try {
+      if (sessionStorage.getItem(SENT_KEY)) return true
+    } catch {
+      /* 저장이 막힌 브라우저 — 중복을 못 거르더라도 신청은 보낸다 */
+    }
+    if (!window.wcs?.trans) return false
+    try {
+      window.wcs_add = window.wcs_add || {}
+      window.wcs_add['wa'] = WA
+      window.wcs.trans({ type: 'lead' })
+      sessionStorage.setItem(SENT_KEY, '1')
+    } catch {
+      /* 광고 스크립트 오류가 신청 완료 화면을 막으면 안 된다 */
+    }
+    return true
   }
+
+  // 공통 스크립트가 아직 안 왔을 수 있어 잠깐 기다렸다 쏜다. 끝내 안 오면 조용히 포기한다.
+  if (fire()) return
+  let tries = 0
+  const timer = setInterval(() => {
+    if (fire() || ++tries >= MAX_TRIES) clearInterval(timer)
+  }, RETRY_MS)
 }

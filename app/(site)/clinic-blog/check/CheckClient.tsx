@@ -209,10 +209,10 @@ export default function CheckClient({ completed = false }: { completed?: boolean
       })
       // 허니팟에 걸린 요청에도 성공으로 답하므로, 실제 저장된 응답에만 광고 전환을 알린다 (lib/leadInput.ts 의 wasSaved)
       if (res.ok && wasSaved(await res.json().catch(() => null))) {
-        trackNaverLead()
         trackGoogleLead()
         setSaved(true)
         showSuccessUrl('/clinic-blog/success/check') // 화면은 그대로, 주소만 완료 주소로
+        trackNaverLead()
         sessionStorage.setItem(RESULT_KEY, JSON.stringify(result)) // 새로고침 대비. 저장이 막힌 브라우저면 오류가 나도 아래로 이어진다
       }
     } catch {
