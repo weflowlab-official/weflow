@@ -149,7 +149,8 @@ export default function Navbar() {
   // 예약·상담 메뉴를 이미 그 페이지에서 다시 누르면 통째로 새로고침 — 입력 중이던 폼이 초기화된다
   const handleClick =
     (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (pathname === href && RESETTABLE.has(href)) {
+      // 완료 주소(/check/success 등)는 화면이 그대로 남아 있어, 여기서 눌러도 새로 시작하게 같이 친다
+      if ((pathname === href || pathname === `${href}/success`) && RESETTABLE.has(href)) {
         e.preventDefault();
         window.location.href = href;
       }

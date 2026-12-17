@@ -5,7 +5,7 @@
  *
  * Next 라우터가 pushState 를 알아채서 usePathname 이 바뀐다 — 방문 기록(PageTracker)과 네이버 방문 스크립트(NaverAds)에도 완료 주소가 잡힌다.
  * 구글 태그 매니저에서는 '기록 변경(History Change)' 트리거로 잡는다.
- * 완료 주소마다 실제 페이지도 있어서(app/(site)/clinic-blog/success, app/(blog)/blog/success) 새로고침해도 완료 화면이 나온다.
+ * 완료 주소마다 실제 페이지도 있어서(app/(site)/clinic-blog/success, app/(site)/check/success, app/(blog)/blog/success) 새로고침해도 완료 화면이 나온다.
  */
 export function showSuccessUrl(path: string): void {
   try {

@@ -1686,6 +1686,7 @@ const PAGE_KO: Record<string, string> = {
   "/booking": "예약",
   "/cases": "제작 사례",
   "/check": "사이트 점검",
+  "/check/success": "사이트 점검 신청 완료",
   "/clinic-blog": "병의원 웹블로그",
   // 병의원 랜딩에서 새 탭으로 여는 두 화면 · 개인정보처리방침 — 빠져 있으면 실제 있는 페이지인데 "없는 주소"로 묶인다
   "/clinic-blog/check": "병의원 진단",
@@ -1699,6 +1700,7 @@ const PAGE_KO: Record<string, string> = {
   "/privacy": "개인정보처리방침",
   "/webblog": "웹블로그란?",
   "/diagnosis": "무료 상담",
+  "/diagnosis/success": "무료 상담 완료",
   "/difference": "왜 WEFLOW?",
   "/guide": "제작 라인업",
   "/pricing": "가격 안내",
