@@ -148,8 +148,6 @@ function PortfolioCard({ p, from }: { p: Portfolio; from?: string }) {
 
 // 업종 칩 — '전체' + categoryOrder 전체 (사례가 아직 없는 업종도 노출) + 목록에 없는 업종이 사례에 있으면 뒤에 붙인다
 const ALL = '전체'
-// 금색 칩 — 웹블로그(제품 칩)와 병의원(주력 업종, 2026-12-22)을 금색으로 칠해 다른 칩과 구분한다
-const GOLD_CHIPS = new Set(['웹블로그', '병의원'])
 const rank = (c: string) => {
   const i = categoryOrder.indexOf(c)
   return i === -1 ? categoryOrder.length : i
@@ -191,13 +189,12 @@ export default function PortfolioShowcase({ initialCategory }: { initialCategory
       <div className="portfolio-chips">
         {CATEGORIES.map(cat => {
           const isActive = cat === active
-          const isBlog = GOLD_CHIPS.has(cat)
           return (
             <button
               key={cat}
               onClick={() => choose(cat)}
-              className={`subhead portfolio-chip${isBlog ? ' portfolio-chip--gold' : ''}${isBlog && isActive ? ' is-active' : ''}`}
-              style={isBlog ? { flexShrink: 0, cursor: 'pointer', whiteSpace: 'nowrap', borderRadius: '9999px', fontWeight: 700 } : {
+              className="subhead portfolio-chip"
+              style={{
                 flexShrink: 0,
                 background: isActive ? 'var(--accent)' : 'var(--surface)',
                 border: 'none',
@@ -209,7 +206,7 @@ export default function PortfolioShowcase({ initialCategory }: { initialCategory
                 whiteSpace: 'nowrap',
               }}
             >
-              {isBlog && !isActive ? <span className="portfolio-chip__gold">{cat}</span> : cat}
+              {cat}
             </button>
           )
         })}
@@ -249,38 +246,6 @@ export default function PortfolioShowcase({ initialCategory }: { initialCategory
           margin-bottom: 1.25rem;
         }
         .portfolio-chip { padding: 0.4rem 1rem; }
-        /* 웹블로그 칩 — 사이트 금색(.c-gold 와 같은 #b8976b · #c9a262).
-           고르기 전: 연한 금색 바탕 + 금색 테두리, 글씨에 금장 광택이 좌우로 오간다.
-           고르면: 한 가지 금색 바탕에 흰 글씨 (그라데이션을 쓰면 칩 양 끝 색이 달라 보여 단색으로 둔다) */
-        .portfolio-chip--gold {
-          background: #fffaf0;
-          border: 1.5px solid #c9a262;
-          color: #a8823f;
-          transition: background 0.18s ease, box-shadow 0.18s ease;
-        }
-        .portfolio-chip--gold:hover { background: #fbf1dc; }
-        .portfolio-chip__gold {
-          display: inline-block;
-          background: linear-gradient(110deg, #a8823f 0%, #c9a262 41%, #fff3d0 50%, #c9a262 59%, #a8823f 100%);
-          background-size: 250% auto;
-          -webkit-background-clip: text;
-          background-clip: text;
-          color: transparent;
-          animation: chipGoldSheen 1.8s ease-in-out infinite alternate;
-        }
-        @keyframes chipGoldSheen {
-          from { background-position: 100% center; }
-          to { background-position: 0% center; }
-        }
-        .portfolio-chip--gold.is-active {
-          background: #c4a062;
-          border-color: #c4a062;
-          color: #fff;
-          box-shadow: 0 4px 12px rgba(201, 162, 98, 0.35);
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .portfolio-chip__gold { animation: none; }
-        }
         /* 모바일 — 한 줄에 네 개씩 같은 폭으로. 가장 긴 이름(헬스/피트니스 · 웨딩/스튜디오)이 칸에 들어가도록
            글씨를 화면 폭에 맞춰 줄이고 좌우 여백을 거의 없앤다 (360px 폰에서 칸 폭 약 77px, 글씨 약 11px) */
         @media (max-width: 768px) {

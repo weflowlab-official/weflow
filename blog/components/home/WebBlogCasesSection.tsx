@@ -3,6 +3,7 @@
 // 사진은 저절로 끝없이 넘어가고 커서를 올리면 멈춘다. 사진이나 이름 줄을 누르면 그 웹블로그가 새 창으로 열린다. 아래쪽 CasesSection 은 홈페이지 사례.
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
@@ -123,12 +124,12 @@ export function WebBlogCasesSection() {
 
         {/* 사례 아래 가운데 — 제작 사례 목록(/cases)으로 (병의원 페이지 /clinic-blog 의 같은 버튼과 맞춤) */}
         <div className="mt-10 text-center md:mt-12">
-          <a
+          <Link
             href="/cases"
             className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-foreground bg-white px-6 py-3 text-base font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
           >
             실제 사례 더보기 <IconArrowUpRight className="size-4" />
-          </a>
+          </Link>
         </div>
       </div>
     </section>

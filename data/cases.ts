@@ -98,7 +98,7 @@ export interface Portfolio {
  */
 // 칩 목록 — 아직 사례가 없는 업종도 포함해 보여준다 (사례는 채워지는 대로 추가)
 export const categoryOrder = [
-  // 웹블로그 — '전체' 바로 옆. 업종이 아니라 제품 칩이라 금색으로 따로 칠한다 (PortfolioShowcase)
+  // 웹블로그 — '전체' 바로 옆 (업종이 아니라 제품 칩). 다른 칩과 같은 모양 (2026-12-22 금색 없앰)
   '웹블로그',
   // 병의원 — 웹블로그 바로 다음 (2026-12-22, 전주푸른안과 추가하며)
   '병의원',
@@ -1079,6 +1079,17 @@ export const portfolios: Portfolio[] = [
     desc: '보장 분석 상담 신청 홈페이지',
     url: '',
     images: ['/images/cases/samples/sample-insure-1.webp'],
+    placeholder: true,
+  },
+  // 웹블로그 칩을 네 장으로 맞추는 참고용 샘플 (2026-12-22) — 사진은 같은 모양으로 새로 그린 가짜 화면
+  {
+    slug: 'sample-blog-1',
+    name: 'OO성형외과 웹블로그',
+    category: '웹블로그',
+    plan: '웹블로그',
+    desc: '수술 분야별로 전문의 글을 쌓는 성형외과 웹블로그',
+    url: '',
+    images: ['/images/cases/samples/sample-blog-1.webp'],
     placeholder: true,
   },
   {
