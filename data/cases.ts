@@ -100,7 +100,9 @@ export interface Portfolio {
 export const categoryOrder = [
   // 웹블로그 — '전체' 바로 옆. 업종이 아니라 제품 칩이라 금색으로 따로 칠한다 (PortfolioShowcase)
   '웹블로그',
-  '기업/비즈니스', '인테리어', '차량/타이어', '병의원', '캠핑/레저', '금융/보험',
+  // 병의원 — 웹블로그 바로 다음 (2026-12-22, 전주푸른안과 추가하며)
+  '병의원',
+  '기업/비즈니스', '인테리어', '차량/타이어', '캠핑/레저', '금융/보험',
   '쇼핑몰/결제', '뷰티/미용', '학원/교육', '음식점/카페', '법률/세무', '부동산',
   '펜션/숙박', '헬스/피트니스', '제조/공장', '웨딩/스튜디오', '이벤트/행사', '청소/이사',
 ]
@@ -113,7 +115,60 @@ export const industryOf = (p: Portfolio) => p.industry ?? p.category
 
 // 목록 페이지의 PortfolioShowcase가 그리는 실제 제작 사례 목록
 export const portfolios: Portfolio[] = [
-  // 모두의안과 웹블로그 — 병의원 사례이면서 웹블로그 칩에도 나온다. 목록·메인 모두 맨 앞 (2026-12-03)
+  // 전주푸른안과 — 홈페이지와 웹블로그(/blog)를 함께 만든 병원. 목록 '전체'에서 1·2번째 (2026-12-22)
+  // 사진 원본: ~/Desktop/cases-images/pureun (1~25 홈페이지, 26~30 웹블로그)
+  {
+    slug: 'pureun',
+    name: '전주푸른안과',
+    category: '병의원',
+    plan: '홈페이지',
+    desc: '시력교정·백내장·망막 진료를 안내하는 안과 홈페이지',
+    url: 'https://jjpureun.co.kr/',
+    images: [
+      '/images/cases/cases-pureun/cases-pureun-01.webp',
+      '/images/cases/cases-pureun/cases-pureun-02.webp',
+      '/images/cases/cases-pureun/cases-pureun-03.webp',
+      '/images/cases/cases-pureun/cases-pureun-04.webp',
+      '/images/cases/cases-pureun/cases-pureun-05.webp',
+      '/images/cases/cases-pureun/cases-pureun-06.webp',
+      '/images/cases/cases-pureun/cases-pureun-07.webp',
+      '/images/cases/cases-pureun/cases-pureun-08.webp',
+      '/images/cases/cases-pureun/cases-pureun-09.webp',
+      '/images/cases/cases-pureun/cases-pureun-10.webp',
+      '/images/cases/cases-pureun/cases-pureun-11.webp',
+      '/images/cases/cases-pureun/cases-pureun-12.webp',
+      '/images/cases/cases-pureun/cases-pureun-13.webp',
+      '/images/cases/cases-pureun/cases-pureun-14.webp',
+      '/images/cases/cases-pureun/cases-pureun-15.webp',
+      '/images/cases/cases-pureun/cases-pureun-16.webp',
+      '/images/cases/cases-pureun/cases-pureun-17.webp',
+      '/images/cases/cases-pureun/cases-pureun-18.webp',
+      '/images/cases/cases-pureun/cases-pureun-19.webp',
+      '/images/cases/cases-pureun/cases-pureun-20.webp',
+      '/images/cases/cases-pureun/cases-pureun-21.webp',
+      '/images/cases/cases-pureun/cases-pureun-22.webp',
+      '/images/cases/cases-pureun/cases-pureun-23.webp',
+      '/images/cases/cases-pureun/cases-pureun-24.webp',
+      '/images/cases/cases-pureun/cases-pureun-25.webp',
+    ],
+  },
+  {
+    slug: 'pureun-blog',
+    name: '전주푸른안과 웹블로그',
+    category: '웹블로그',
+    industry: '병의원',
+    plan: '웹블로그',
+    desc: '의료진이 직접 쓰는 눈 건강 이야기',
+    url: 'https://jjpureun.co.kr/blog',
+    images: [
+      '/images/cases/webblog/pureun-01.webp',
+      '/images/cases/webblog/pureun-02.webp',
+      '/images/cases/webblog/pureun-03.webp',
+      '/images/cases/webblog/pureun-04.webp',
+      '/images/cases/webblog/pureun-05.webp',
+    ],
+  },
+  // 모두의안과 웹블로그 — 병의원 사례이면서 웹블로그 칩에도 나온다 (2026-12-03 맨 앞 → 12-22 전주푸른안과 다음)
   // 사진은 병의원 랜딩·웹블로그 메인과 같은 파일(public/images/cases/webblog)을 쓴다
   {
     slug: 'eyeclinic',
@@ -1024,16 +1079,6 @@ export const portfolios: Portfolio[] = [
     desc: '보장 분석 상담 신청 홈페이지',
     url: '',
     images: ['/images/cases/samples/sample-insure-1.webp'],
-    placeholder: true,
-  },
-  {
-    slug: 'sample-medi-2',
-    name: 'OO치과',
-    category: '병의원',
-    plan: '홈페이지',
-    desc: '진료 과목·의료진 소개 치과 홈페이지',
-    url: '',
-    images: ['/images/cases/samples/sample-medi-2.webp'],
     placeholder: true,
   },
   {

@@ -148,8 +148,8 @@ function PortfolioCard({ p, from }: { p: Portfolio; from?: string }) {
 
 // 업종 칩 — '전체' + categoryOrder 전체 (사례가 아직 없는 업종도 노출) + 목록에 없는 업종이 사례에 있으면 뒤에 붙인다
 const ALL = '전체'
-// 웹블로그 칩 — 업종이 아니라 제품 칩이라 금색으로 칠해 다른 칩과 구분한다
-const WEBBLOG = '웹블로그'
+// 금색 칩 — 웹블로그(제품 칩)와 병의원(주력 업종, 2026-12-22)을 금색으로 칠해 다른 칩과 구분한다
+const GOLD_CHIPS = new Set(['웹블로그', '병의원'])
 const rank = (c: string) => {
   const i = categoryOrder.indexOf(c)
   return i === -1 ? categoryOrder.length : i
@@ -191,7 +191,7 @@ export default function PortfolioShowcase({ initialCategory }: { initialCategory
       <div className="portfolio-chips">
         {CATEGORIES.map(cat => {
           const isActive = cat === active
-          const isBlog = cat === WEBBLOG
+          const isBlog = GOLD_CHIPS.has(cat)
           return (
             <button
               key={cat}

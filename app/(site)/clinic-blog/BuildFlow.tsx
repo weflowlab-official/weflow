@@ -49,7 +49,7 @@ export default function BuildFlow() {
         <p className="cb-chapter">WHAT IS WEB BLOG</p>
         <h2 id="bf-title" className="cb-h2"><span className="cb-hl">웹블로그</span>가 뭐예요?</h2>
         <p className="cb-body">
-          아래는 WEFLOW가 만든 <b className="bf-real">실제 웹블로그</b>입니다.
+          WEFLOW가 만든 <b className="bf-gold">실제 웹블로그</b>입니다. <br className="cb-mo" /><b className="bf-gold">홈페이지</b>와 함께 만들 때 <b className="bf-gold">가장 큰 효과</b>를 냅니다.
         </p>
 
         <div className="bf-rows">
@@ -97,7 +97,10 @@ export default function BuildFlow() {
         .bf { padding: 88px 0 96px; text-align: center; background: var(--cb-soft); }
         @media (min-width: 960px) { .bf { padding: 120px 0 130px; } }
         .bf-wrap { max-width: 1160px; }
-        .bf-real { color: var(--cb-accent); font-weight: 800; }
+        /* '홈페이지' · '가장 큰 효과' 금색 광택 — 위 '어떻게 작동하나요' 제목의 금색(.chw-gold)과 같은 색·움직임 */
+        .bf-gold { font-weight: 800; background: linear-gradient(115deg, #a8823e 0%, #b8914e 38%, #e2c68c 50%, #b8914e 62%, #a8823e 100%); background-size: 250% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: bfGoldSheen 2.8s linear infinite; }
+        @keyframes bfGoldSheen { from { background-position: 250% center; } to { background-position: 0% center; } }
+        @media (prefers-reduced-motion: reduce) { .bf-gold { animation: none; } }
         /* 제목의 '웹블로그' 밑줄 강조 — 기본 .cb-hl 굵기(700) 대신 제목 굵기 그대로 */
         .bf .cb-h2 .cb-hl { font-weight: inherit; }
 

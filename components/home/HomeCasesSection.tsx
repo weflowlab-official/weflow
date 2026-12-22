@@ -5,14 +5,15 @@ import Link from 'next/link'
 import { portfolios, type Portfolio } from '@/data/cases'
 
 // 메인에 올리는 사례 여섯 개 — 모바일(옆으로 넘기는 순서)은 MOBILE_ORDER, PC 는 PC_ORDER 차례로 놓는다.
-// 모두의안과(웹블로그)를 양쪽 모두 맨 앞에 둔다 (2026-12-03). PC 는 그다음 KPSC → 커튼장인 → 유니텍CCTV → 타이어캠프 순서
-const MOBILE_ORDER = ['eyeclinic', 'atelier', 'unitec', 'tirecamp', 'kpsc', 'saedure', 'ksmobility']
-const PC_ORDER = ['eyeclinic', 'kpsc', 'atelier', 'unitec', 'tirecamp', 'saedure', 'ksmobility']
+// 전주푸른안과(홈페이지)를 양쪽 모두 맨 앞에 두고(2026-12-22) 그다음 모두의안과(웹블로그). PC 는 그다음 KPSC → 커튼장인 → 유니텍CCTV → 타이어캠프 순서
+const MOBILE_ORDER = ['pureun', 'eyeclinic', 'atelier', 'unitec', 'tirecamp', 'kpsc', 'saedure', 'ksmobility']
+const PC_ORDER = ['pureun', 'eyeclinic', 'kpsc', 'atelier', 'unitec', 'tirecamp', 'saedure', 'ksmobility']
 const FEATURED = MOBILE_ORDER.map(slug => portfolios.find(p => p.slug === slug)).filter((p): p is Portfolio => !!p)
 
 // 카드에 세로로 이어 붙일 사진 세 장 — 사례별 사진 번호(파일 이름 끝의 01, 02 … 와 같은 번호).
 // 적어 두지 않은 사례는 앞에서부터 세 장을 쓴다.
 const SHOTS: Record<string, [number, number, number]> = {
+  pureun: [1, 2, 4],
   eyeclinic: [1, 3, 6],
   atelier: [1, 7, 9],
   tirecamp: [1, 7, 8],
@@ -27,6 +28,7 @@ const SHOTS: Record<string, [number, number, number]> = {
 // 이 사이트는 이미지 자동 최적화를 꺼 두어서(next.config), 원본(가로 1920px)을 그대로 걸면
 // 카드 폭이 400px 인데도 원본이 통째로 내려간다. SHOTS 를 바꾸면 줄인 사진도 새로 만들어 여기 적는다.
 const HOME_THUMBS = new Set([
+  'cases-pureun-01.webp', 'cases-pureun-02.webp', 'cases-pureun-04.webp',
   'cases-atelier-01.webp', 'cases-atelier-07.webp', 'cases-atelier-09.webp',
   'cases-tirecamp-01.webp', 'cases-tirecamp-07.webp', 'cases-tirecamp-08.webp',
   'cases-kpsc-01.webp', 'cases-kpsc-05.webp', 'cases-kpsc-10.webp',

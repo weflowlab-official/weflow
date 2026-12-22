@@ -25,6 +25,14 @@ const CASES: Case[] = [
     count: 7,
   },
   {
+    name: "전주푸른안과",
+    category: "병의원 · 안과",
+    desc: "의료진이 직접 쓰는 눈 건강 이야기",
+    href: "https://jjpureun.co.kr/blog",
+    image: "pureun",
+    count: 5,
+  },
+  {
     name: "KPSC",
     category: "기업",
     desc: "회사 소식과 나눔·파트너십 이야기를 전하는 웹블로그",
@@ -64,7 +72,7 @@ function CaseCard({ c }: { c: Case }) {
                   src={`/images/cases/webblog/${c.image}-${String(i + 1).padStart(2, "0")}.webp`}
                   alt={`${c.label ?? c.name + ' 웹블로그'} 화면 ${i + 1}`}
                   fill
-                  sizes="(min-width: 640px) 50vw, 100vw"
+                  sizes="(min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
                   draggable={false}
                   className="object-cover object-top"
                 />
@@ -105,12 +113,22 @@ export function WebBlogCasesSection() {
           </h2>
         </Reveal>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 md:mt-10">
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 md:mt-10 md:grid-cols-3">
           {CASES.map((c, i) => (
             <Reveal key={c.name} variant="fade-up" delay={0.1 * i}>
               <CaseCard c={c} />
             </Reveal>
           ))}
+        </div>
+
+        {/* 사례 아래 가운데 — 제작 사례 목록(/cases)으로 (병의원 페이지 /clinic-blog 의 같은 버튼과 맞춤) */}
+        <div className="mt-10 text-center md:mt-12">
+          <a
+            href="/cases"
+            className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-foreground bg-white px-6 py-3 text-base font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
+          >
+            실제 사례 더보기 <IconArrowUpRight className="size-4" />
+          </a>
         </div>
       </div>
     </section>
