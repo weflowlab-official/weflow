@@ -6,14 +6,14 @@ import { portfolios, type Portfolio } from '@/data/cases'
 
 // 메인에 올리는 사례 여섯 개 — 모바일(옆으로 넘기는 순서)은 MOBILE_ORDER, PC 는 PC_ORDER 차례로 놓는다.
 // 모두의안과(웹블로그)를 양쪽 모두 맨 앞에 둔다 (2026-12-03). PC 는 그다음 KPSC → 커튼장인 → 유니텍CCTV → 타이어캠프 순서
-const MOBILE_ORDER = ['modooeye', 'atelier', 'unitec', 'tirecamp', 'kpsc', 'saedure', 'ksmobility']
-const PC_ORDER = ['modooeye', 'kpsc', 'atelier', 'unitec', 'tirecamp', 'saedure', 'ksmobility']
+const MOBILE_ORDER = ['eyeclinic', 'atelier', 'unitec', 'tirecamp', 'kpsc', 'saedure', 'ksmobility']
+const PC_ORDER = ['eyeclinic', 'kpsc', 'atelier', 'unitec', 'tirecamp', 'saedure', 'ksmobility']
 const FEATURED = MOBILE_ORDER.map(slug => portfolios.find(p => p.slug === slug)).filter((p): p is Portfolio => !!p)
 
 // 카드에 세로로 이어 붙일 사진 세 장 — 사례별 사진 번호(파일 이름 끝의 01, 02 … 와 같은 번호).
 // 적어 두지 않은 사례는 앞에서부터 세 장을 쓴다.
 const SHOTS: Record<string, [number, number, number]> = {
-  modooeye: [1, 3, 6],
+  eyeclinic: [1, 3, 6],
   atelier: [1, 7, 9],
   tirecamp: [1, 7, 8],
   kpsc: [1, 5, 10],
@@ -81,8 +81,10 @@ function CaseCard({ p }: { p: Portfolio }) {
   return (
     <Link
       ref={cardRef}
-      href={`/cases/${p.slug}`}
-      aria-label={`${p.name} 제작 사례 보기`}
+      // 상세 페이지가 없는 사례(모두의안과)는 실제 사이트를 새 창으로 연다
+      href={p.detail ? `/cases/${p.slug}` : p.url}
+      {...(p.detail ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+      aria-label={`${p.label ?? p.name} 제작 사례 보기`}
       className={`hc-card${shown ? ' is-in' : ''}`}
       // 놓이는 차례 — 모바일·PC 가 다르다 (아래 CSS 의 order)
       style={{ '--o-mo': MOBILE_ORDER.indexOf(p.slug), '--o-pc': PC_ORDER.indexOf(p.slug) } as React.CSSProperties}
@@ -96,7 +98,7 @@ function CaseCard({ p }: { p: Portfolio }) {
               <Image
                 src={src}
                 // 둘째 장부터도 비워 두지 않는다 — 빈 alt 는 네이버 사이트 진단이 'Alt 속성 누락'으로 잡는다
-                alt={`${p.name} ${p.plan === '웹블로그' ? '웹블로그' : '홈페이지'} 화면 ${i + 1}`}
+                alt={`${p.label ?? p.name} ${p.plan === '웹블로그' ? '웹블로그' : '홈페이지'} 화면 ${i + 1}`}
                 fill
                 sizes="(max-width: 700px) 64vw, 21vw"
                 style={{ objectFit: 'cover', objectPosition: 'top' }}

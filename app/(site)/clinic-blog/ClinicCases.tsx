@@ -14,16 +14,18 @@ import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
  * 병의원 페이지라 병원 사례만 싣는다 — 사례가 늘면 CASES 에 더하면 된다.
  */
 
-type Case = { name: string; category: string; desc: string; href: string; image: string; count: number }
+// label: 사진·링크 설명에 이름 대신 쓸 말 (모두의안과 — data/cases.ts 의 label 참고)
+type Case = { name: string; label?: string; category: string; desc: string; href: string; image: string; count: number }
 
 // 사진: public/images/cases/webblog/{image}-01.webp ~ 순서대로 (웹블로그 메인과 같은 파일)
 const CASES: Case[] = [
   {
     name: '모두의안과',
+    label: '포트폴리오',
     category: '병의원 · 안과',
     desc: '의료진이 직접 쓰는 안과 지식 가이드',
     href: 'https://modooeyeblog.kr/',
-    image: 'modooeye',
+    image: 'eyeclinic',
     count: 7,
   },
 ]
@@ -49,10 +51,10 @@ function CaseCard({ c }: { c: Case }) {
         >
           {Array.from({ length: c.count }, (_, i) => (
             <SwiperSlide key={i}>
-              <a href={c.href} target="_blank" rel="noopener noreferrer" draggable={false} aria-label={`${c.name} 웹블로그 새 창으로 열기`} className="cc-shot">
+              <a href={c.href} target="_blank" rel="noopener noreferrer" draggable={false} aria-label={`${c.label ?? c.name + ' 웹블로그'} 새 창으로 열기`} className="cc-shot">
                 <Image
                   src={`/images/cases/webblog/${c.image}-${String(i + 1).padStart(2, '0')}.webp`}
-                  alt={`${c.name} 웹블로그 화면 ${i + 1}`}
+                  alt={`${c.label ?? c.name + ' 웹블로그'} 화면 ${i + 1}`}
                   fill
                   sizes="(min-width: 960px) 920px, 100vw"
                   draggable={false}

@@ -59,7 +59,7 @@ function PortfolioCard({ p, from }: { p: Portfolio; from?: string }) {
             <Image
               key={src}
               src={src}
-              alt={`${p.name} ${i + 1}번째 화면`}
+              alt={`${p.label ?? p.name} ${i + 1}번째 화면`}
               fill
               sizes="(max-width: 768px) 100vw, 50vw"
               priority={i === 0}
@@ -130,7 +130,7 @@ function PortfolioCard({ p, from }: { p: Portfolio; from?: string }) {
       {p.placeholder ? null : p.detail ? (
         <Link
           href={from ? `/cases/${p.slug}?from=${encodeURIComponent(from)}` : `/cases/${p.slug}`}
-          aria-label={`${p.name} 제작 사례 자세히 보기`}
+          aria-label={`${p.label ?? p.name} 제작 사례 자세히 보기`}
           style={{ position: 'absolute', inset: 0, zIndex: 2 }}
         />
       ) : (
@@ -138,7 +138,7 @@ function PortfolioCard({ p, from }: { p: Portfolio; from?: string }) {
           href={p.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${p.name} 사이트 새 창에서 열기`}
+          aria-label={`${p.label ?? p.name} 사이트 새 창에서 열기`}
           style={{ position: 'absolute', inset: 0, zIndex: 2 }}
         />
       )}

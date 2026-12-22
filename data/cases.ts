@@ -76,6 +76,11 @@ export interface Portfolio {
   plan: Plan
   /** 카드 이름 밑 한 줄 소개 */
   desc: string
+  /**
+   * 사진 설명(alt)·링크 설명(aria-label)에 이름 대신 쓸 말. 이름으로 검색했을 때 우리 페이지가 걸리지 않게 할 사례만 적는다.
+   * 모두의안과(2026-12-22): 병원 쪽 요청 — 사례 게시는 괜찮지만 '모두의안과 웹블로그' 검색에 우리 페이지가 뜨지 않게. 상세 페이지도 없앴다.
+   */
+  label?: string
   /** 상세 페이지의 '사이트 바로가기' 가 여는 실제 제작 사이트 */
   url: string
   /** 한 칸에서 자동 전환되는 화면 사진들 */
@@ -111,58 +116,23 @@ export const portfolios: Portfolio[] = [
   // 모두의안과 웹블로그 — 병의원 사례이면서 웹블로그 칩에도 나온다. 목록·메인 모두 맨 앞 (2026-12-03)
   // 사진은 병의원 랜딩·웹블로그 메인과 같은 파일(public/images/cases/webblog)을 쓴다
   {
-    slug: 'modooeye',
+    slug: 'eyeclinic',
     name: '모두의안과',
     category: '병의원',
     alsoIn: ['웹블로그'],
     plan: '웹블로그',
     desc: '의료진이 직접 쓰는 안과 지식 가이드',
+    label: '포트폴리오',
     url: 'https://modooeyeblog.kr/',
     images: [
-      '/images/cases/webblog/modooeye-01.webp',
-      '/images/cases/webblog/modooeye-02.webp',
-      '/images/cases/webblog/modooeye-03.webp',
-      '/images/cases/webblog/modooeye-04.webp',
-      '/images/cases/webblog/modooeye-05.webp',
-      '/images/cases/webblog/modooeye-06.webp',
-      '/images/cases/webblog/modooeye-07.webp',
+      '/images/cases/webblog/eyeclinic-01.webp',
+      '/images/cases/webblog/eyeclinic-02.webp',
+      '/images/cases/webblog/eyeclinic-03.webp',
+      '/images/cases/webblog/eyeclinic-04.webp',
+      '/images/cases/webblog/eyeclinic-05.webp',
+      '/images/cases/webblog/eyeclinic-06.webp',
+      '/images/cases/webblog/eyeclinic-07.webp',
     ],
-    detail: {
-      summary: '분야별 전문의가 직접 쓰는 안과 정보를 한곳에 쌓는 병원 웹블로그입니다.',
-      duration: '1주',
-      poster: { from: '#08367a', to: '#1f63c9', ink: '#f2f7ff', mark: 'MODOO' },
-      background:
-        '환자들은 진료 전에 증상과 수술을 먼저 검색해 봅니다. 그 질문에 병원 의료진이 직접 답한 글이 있어야 한다는 것이 출발점이었습니다.\n블로그 플랫폼에 흩어 올리는 대신 병원이 가진 웹블로그에 글을 모으고, 의료진이 관리자 화면에서 바로 쓰고 고칠 수 있게 했습니다.',
-      points: [
-        {
-          title: '증상으로 찾아 들어오게',
-          body:
-            '망막·녹내장·외안부·성형안과·노안백내장처럼 진료 분야별로 글을 나누고, 첫 화면에 증상·질환 검색과 인기 검색어를 두었습니다. 환자가 아는 말로 바로 찾아 들어올 수 있습니다.',
-        },
-        {
-          title: '누가 썼는지 보이게',
-          body:
-            '글마다 쓴 의료진을 밝히고, 메인에는 의료진 소개를 실제 사진으로 넣었습니다. 의료 정보는 누가 썼는지가 곧 신뢰입니다.',
-        },
-        {
-          title: '검색과 AI가 읽기 좋은 글 틀',
-          body:
-            '글 맨 위에 핵심 요약과 핵심 포인트, 목차가 들어가고 소제목은 환자의 질문 형태로 씁니다. 같은 틀로 쌓여 네이버·구글과 AI 답변이 읽어 가기 좋습니다.',
-        },
-        {
-          title: '읽고 나서 바로 상담으로',
-          body:
-            '글을 읽다가 전화·상담 버튼과 병원 홈페이지로 바로 넘어갈 수 있습니다. 어떤 글로 들어와 어디까지 읽었는지는 관리자의 유입 관리에서 확인합니다.',
-        },
-      ],
-      features: ['진료 분야별 카테고리', '증상·질환 검색', '의료진 소개', '핵심 요약·목차', '관리자 글쓰기·미리보기', '유입 관리(방문 통계)'],
-      results: [
-        '/images/cases/webblog/modooeye-01.webp',
-        '/images/cases/webblog/modooeye-03.webp',
-        '/images/cases/webblog/modooeye-04.webp',
-        '/images/cases/webblog/modooeye-06.webp',
-      ],
-    },
   },
   {
     slug: 'atelier',

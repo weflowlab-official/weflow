@@ -5,7 +5,7 @@ import InView from './InView'
  * 웹블로그가 뭐예요? — 히어로 바로 아래. 광고로 처음 온 분은 '웹블로그'가 뭔지 모른다 — 실제 병원 웹블로그 화면 세 장으로 바로 보여 준다.
  * 모두의안과 웹블로그(modooeyeblog.kr)의 실제 화면(사용자 허락, 2026-12-07). PC: ① 큰 사진 한 줄, 그 아래 ②③ 두 장 나란히 — 모두 사진 위 · 글 아래(가운데).
  * 사진을 누르면 그 화면의 실제 주소가 새 탭으로 열린다 (주소줄에 쓴 주소와 같은 곳). PC 에서만 /guide 사진처럼 가끔 살짝 흔들린다 (떠다니는 효과는 뺐다).
- * 사진: PC 는 ① modooeye-01(제작 사례와 같은 파일) · ②③ public/images/clinic-blog/whatis/pc-*.webp, 휴대폰은 whatis/mo-*.webp (사용자 캡처 2026-12-07, 아래 전화·톡톡 바는 잘라 냄).
+ * 사진: PC 는 ① eyeclinic-01(제작 사례와 같은 파일) · ②③ public/images/clinic-blog/whatis/pc-*.webp, 휴대폰은 whatis/mo-*.webp (사용자 캡처 2026-12-07, 아래 전화·톡톡 바는 잘라 냄).
  * 글쓰기 화면은 아래 '관리자페이지 체험' 버튼(데모, 새 탭)으로 직접 써 보게 한다.
  * 마케팅사 피드백(2026-12-07): "웹블로그라는 새로운 제안에 대한 어필이 부족 — 상단에 직접 써 볼 수 있는 지면이 있으면 좋겠다".
  * 문구 기준: 순위·노출을 약속하지 않는다 ("출처로 쓰일 수 있습니다").
@@ -17,9 +17,9 @@ const SITE = 'https://modooeyeblog.kr'
 const ROWS = [
   {
     path: '/',
-    pc: '/images/cases/webblog/modooeye-01.webp', w: 1400, h: 692,
+    pc: '/images/cases/webblog/eyeclinic-01.webp', w: 1400, h: 692,
     mo: '/images/clinic-blog/whatis/mo-1.webp', moH: 1349,
-    alt: '모두의안과 웹블로그 메인 화면: 증상·질환명 검색창과 인기 검색어',
+    alt: '포트폴리오 메인 화면: 증상·질환명 검색창과 인기 검색어',
     // 모두의안과는 홈페이지(modooeye.kr)와 웹블로그(modooeyeblog.kr) 주소가 따로다 — '홈페이지 주소 안'이라고 쓰지 않는다
     title: '병원이 직접 운영하는 전용 블로그',
     text: '웹블로그는 병원 이름으로 운영하는 전용 블로그입니다.\n병원 홈페이지와 연결되고, 환자는 증상이나 질환명으로 바로 찾아봅니다.',
@@ -28,7 +28,7 @@ const ROWS = [
     path: '/posts',
     pc: '/images/clinic-blog/whatis/pc-2.webp', w: 1600, h: 784,
     mo: '/images/clinic-blog/whatis/mo-2.webp', moH: 1535,
-    alt: '모두의안과 웹블로그 글 목록 화면: 진료과목 탭과 글 카드',
+    alt: '포트폴리오 글 목록 화면: 진료과목 탭과 글 카드',
     title: '진료과목별로 쌓이는 의료진의 글',
     text: '원장님이 쓴 글이 진료과목별로 정리됩니다.\n블로그처럼 쓰지만, 글은 포털이 아닌 병원의 웹블로그에 남습니다.',
   },
@@ -36,7 +36,7 @@ const ROWS = [
     path: '/cataract/daejeon-cataract-diabetes-checkpoints',
     pc: '/images/clinic-blog/whatis/pc-3.webp', w: 1600, h: 793,
     mo: '/images/clinic-blog/whatis/mo-3.webp', moH: 1538,
-    alt: '모두의안과 웹블로그 글 화면: 제목, 글쓴이, 핵심 요약',
+    alt: '포트폴리오 글 화면: 제목, 글쓴이, 핵심 요약',
     title: '검색엔진과 AI가 읽기 좋은 글',
     text: '글마다 핵심 요약과 목차가 붙습니다.\n검색 결과와 AI 답변의 출처로 쓰일 수 있습니다.',
   },
@@ -56,8 +56,8 @@ export default function BuildFlow() {
           {ROWS.map((r, i) => (
             <InView key={r.path} className={`bf-row${i === 0 ? ' bf-row--wide' : ''}`}>
               {/* 사진 — 누르면 같은 주소의 실제 화면이 새 탭으로 */}
-              <a href={SITE + r.path} target="_blank" rel="noopener noreferrer" className="bf-win" style={{ '--d': `${i * 1.2}s` } as React.CSSProperties} aria-label={`모두의안과 웹블로그 실제 화면 열기 (새 탭) — ${r.title}`}>
-                <span className="bf-bar" aria-hidden="true"><i /><i /><i /><em>modooeyeblog.kr{r.path === '/' ? '' : r.path}</em></span>
+              <a href={SITE + r.path} target="_blank" rel="noopener noreferrer" className="bf-win" style={{ '--d': `${i * 1.2}s` } as React.CSSProperties} aria-label={`포트폴리오 실제 화면 열기 (새 탭) — ${r.title}`}>
+                <span className="bf-bar" aria-hidden="true"><i /><i /><i /><em>eyeclinic.kr{r.path === '/' ? '' : r.path}</em></span>
                 <span className="bf-shot">
                   {/* 넓은 화면은 PC 화면 캡처, 좁은 화면(959px 이하)은 휴대폰 화면 캡처 — 같은 페이지를 기기에 맞는 모습으로 */}
                   <picture>
