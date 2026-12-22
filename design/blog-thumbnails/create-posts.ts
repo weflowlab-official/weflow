@@ -37,6 +37,34 @@ async function bySlug(collection: string, slug: string): Promise<{ id: number; r
 }
 const idBySlug = async (collection: string, slug: string) => (await bySlug(collection, slug))?.id;
 
+// 본문 이미지(lx.image) — public/ 의 파일을 미디어로 올리고 그 id 로 바꾼다. 같은 alt 가 이미 있으면 다시 올리지 않는다
+async function uploadBodyImages(node: unknown): Promise<void> {
+  if (!node || typeof node !== "object") return;
+  const n = node as { type?: string; value?: { __file?: string; alt?: string } | number; children?: unknown[]; root?: unknown };
+  if (n.type === "upload" && n.value && typeof n.value === "object" && n.value.__file) {
+    const { __file, alt = "" } = n.value;
+    const found = await api("GET", `/media?where[alt][equals]=${encodeURIComponent(alt)}&sort=-createdAt&limit=1&depth=0`);
+    let id: number | undefined = found.docs?.[0]?.id;
+    if (!id && !DRY) {
+      const { readFileSync } = await import("node:fs");
+      const { join, basename } = await import("node:path");
+      const buf = readFileSync(join(__dirname, "../../public", __file));
+      const form = new FormData();
+      form.append("file", new Blob([buf], { type: "image/webp" }), basename(__file));
+      form.append("_payload", JSON.stringify({ alt }));
+      const res = await fetch(`${API}/media`, { method: "POST", headers: { Authorization: `JWT ${token}` }, body: form });
+      const text = await res.text();
+      if (!res.ok) throw new Error(`POST /media → ${res.status} ${text.slice(0, 300)}`);
+      id = JSON.parse(text).doc.id;
+      console.log(`  본문 이미지 올림 ${__file} → media ${id}`);
+    }
+    n.value = id ?? 0;
+    return;
+  }
+  for (const c of n.children ?? []) await uploadBodyImages(c);
+  if (n.root) await uploadBodyImages(n.root);
+}
+
 (async () => {
   if (!DRY) {
     if (!process.env.BLOG_EMAIL || !process.env.BLOG_PASSWORD) throw new Error("BLOG_EMAIL · BLOG_PASSWORD 가 필요합니다 (웹블로그 관리자 계정)");
@@ -63,6 +91,7 @@ const idBySlug = async (collection: string, slug: string) => (await bySlug(colle
       console.log(`+ 만들 글: ${a.slug} (${a.title})`);
       continue;
     }
+    await uploadBodyImages(a.content);
     const doc = await api("POST", "/posts", {
       _status: "published",
       title: a.title,

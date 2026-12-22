@@ -25,6 +25,10 @@ const SRC = {
   perplexityBots: { label: "Perplexity · 크롤러 안내", href: "https://docs.perplexity.ai/guides/bots", description: "퍼플렉시티 검색 결과에 사이트를 보여 주는 로봇(PerplexityBot)을 설명하는 공식 문서." },
   googleAiControl: { label: "Google 검색 센터 · 생성형 AI 콘텐츠 제어", href: "https://developers.google.com/search/docs/fundamentals/gen-ai-controls", description: "구글 AI 기능에 내 사이트 내용이 쓰이는 범위를 정하는 방법을 정리한 구글 문서." },
   robotsTxt: { label: "Google 검색 센터 · robots.txt 만들기", href: "https://developers.google.com/search/docs/crawling-indexing/robots/create-robots-txt", description: "robots.txt 파일의 위치와 작성 규칙을 예시와 함께 안내하는 구글 문서." },
+  gbpGuidelines: { label: "Google 비즈니스 프로필 · 업체 정보 가이드라인", href: "https://support.google.com/business/answer/3038177", description: "업체 이름·주소·전화번호·영업시간을 어떻게 등록해야 하는지 정한 구글 기준." },
+  localRanking: { label: "Google 비즈니스 프로필 · 지역 검색 순위 높이기", href: "https://support.google.com/business/answer/7091", description: "정보가 완전하고 정확한 업체가 지역 검색에 더 잘 나온다고 안내하는 구글 도움말." },
+  searchConsoleAi: { label: "Google 서치 콘솔 · 생성형 AI 성과 보고서", href: "https://support.google.com/webmasters/answer/16984139", description: "구글 AI 개요·AI 모드에서 우리 사이트 링크가 보인 수와 클릭 수를 보여 주는 서치 콘솔 보고서 안내." },
+  googleAiFeatures: { label: "Google 검색 센터 · AI 기능과 웹사이트", href: "https://developers.google.com/search/docs/appearance/ai-features", description: "구글 AI 답변에 지역 업체 정보가 나올 수 있고, 비즈니스 프로필이 도움이 된다고 안내하는 문서." },
 };
 
 const callout = (variant: "tip" | "caution" | "summary", title: string, text: string) => lx.block({ blockType: "callout", variant, title, text });
@@ -57,6 +61,8 @@ const DOCTOR_SLUG = "hospital-doctor-profile-page-ai-trust";
 const HTTPS_SLUG = "hospital-homepage-not-secure-warning";
 const NAVER_SA_SLUG = "hospital-homepage-naver-search-advisor";
 const ROBOTS_SLUG = "ai-crawler-robots-txt-geo";
+const NAP_SLUG = "business-name-address-phone-geo";
+const AI_TRAFFIC_SLUG = "ai-referral-traffic-geo-check";
 // 병원 홈페이지 무료 진단 — 병의원 랜딩의 진단 페이지 (제작 방식·보안·AI 검색 준비도를 본다)
 const CHECK_URL = "/clinic-blog/check";
 
@@ -1682,6 +1688,153 @@ export const clinicGuideArticles: Article[] = [
       lx.h2("ANSWER | 문을 연 다음은 읽을 글입니다"),
       lx.p("로봇이 들어올 수 있게 했다면, 다음은 <strong>읽을 만한 글</strong>이 있어야 합니다. 고객이 자주 묻는 질문에 답하는 글을 홈페이지 주소 아래에 꾸준히 쌓아 보세요."),
       lx.p(`홈페이지와 글을 한 주소에 모으면 좋은 점은 <a href="/blog/guide/${COMBINE_SLUG}">홈페이지와 웹블로그를 합치면 GEO에 좋은 이유 4가지</a>에 정리했습니다. 병원이라면 <a href="${CHECK_URL}">병원 홈페이지 무료 진단</a>에 주소만 넣어 AI 검색 준비도를 확인할 수 있습니다.`),
+    ]),
+  },
+  // ─────────────────────────── 이름·주소·전화번호 통일 (NAP) ───────────────────────────
+  // 업종 공통 글이라 카테고리는 가이드. 근거는 구글 문서만 쓴다 (2026-12-18 확인):
+  // 비즈니스 프로필 가이드라인(이름은 간판·웹사이트·명함에 쓰는 실제 이름, 정확한 주소, 업체로 바로 연결되는 번호, 업체당 프로필 하나),
+  // 지역 순위 도움말(완전·정확한 정보가 지역 검색에 더 잘 나옴, 부정확하면 안 나올 수 있음), AI 기능 문서(AI 답변에 지역 업체 정보 포함, 프로필이 도움).
+  // "정보가 다르면 AI가 틀린 답을 한다"처럼 문서에 없는 단정은 쓰지 않는다. 네이버 플레이스의 내부 기준도 단정하지 않는다.
+  {
+    slug: NAP_SLUG,
+    categorySlug: "guide",
+    authorSlug: "weflow",
+    title: "이름·주소·전화번호, 곳곳에서 똑같나요? (GEO 기본 점검)",
+    summary:
+      "AI 답변과 지역 검색은 홈페이지, 구글 비즈니스 프로필, 네이버 플레이스에 적힌 업체 정보를 바탕으로 합니다. 이름·주소·전화번호·영업시간이 곳곳에서 다르면 고객도 검색엔진도 어느 것이 맞는지 알기 어렵습니다. 10분이면 직접 맞출 수 있습니다.",
+    keyPoints: [
+      "구글은 AI 답변에 지역 업체 정보가 나올 수 있다고 안내합니다.",
+      "구글은 정보가 완전하고 정확한 업체가 지역 검색에 더 잘 나온다고 안내합니다.",
+      "홈페이지, 구글, 네이버의 이름·주소·전화번호·영업시간을 한 기준으로 맞춥니다.",
+    ],
+    tags: ["GEO", "GEO 최적화", "AI 검색 최적화", "구글 비즈니스 프로필", "네이버 플레이스", "지역 검색", "업체 정보", "홈페이지 관리", "웹블로그"],
+    sources: [SRC.googleAiFeatures, SRC.localRanking, SRC.gbpGuidelines],
+    faq: [
+      {
+        question: "정보를 맞추면 AI 답변에 바로 나오나요?",
+        answer: "아닙니다. 정확한 정보는 기본 준비이고, 어떤 업체를 답변에 보여 줄지는 AI와 검색엔진이 정합니다.",
+      },
+      {
+        question: "업체 이름에 '강남역', '추천' 같은 말을 붙이면 더 잘 나오나요?",
+        answer: "구글은 이름을 간판, 웹사이트, 명함에 쓰는 실제 이름 그대로 적으라고 안내합니다. 실제 이름에 없는 말을 붙이는 것은 권하지 않습니다.",
+      },
+      {
+        question: "구글에 우리 업체가 두 개 등록돼 있으면요?",
+        answer: "구글은 업체 하나에 프로필 하나를 원칙으로 합니다. 중복된 프로필이 있다면 하나로 정리하는 것이 좋습니다.",
+      },
+    ],
+    related: [ROBOTS_SLUG, GEO_SLUG, COMBINE_SLUG],
+    views: 0,
+    content: lx.doc([
+      lx.p("이사하면서 주소를 바꿨는데 구글에는 옛 주소가, 네이버에는 옛 전화번호가 남아 있는 경우가 많습니다. 홈페이지 하단에는 또 다른 번호가 적혀 있기도 합니다."),
+      lx.p(`이런 정보는 <strong>GEO(생성형 AI 최적화)의 기본</strong>입니다. AI 로봇이 홈페이지에 들어올 수 있는지 먼저 확인했다면(<a href="/blog/guide/${ROBOTS_SLUG}">AI 로봇 차단 점검</a>), 다음은 업체 정보가 맞는지 볼 차례입니다.`),
+
+      lx.h2("WHY | AI 답변에도 업체 정보가 나옵니다"),
+      lx.p("구글은 AI 답변에 <strong>지역 업체 정보</strong>가 나올 수 있고, 구글 비즈니스 프로필이 AI 답변에 보이는 데 도움이 된다고 안내합니다."),
+      lx.p("또 <strong>정보가 완전하고 정확한 업체가 지역 검색 결과에 더 잘 나오고</strong>, 정보가 정확하지 않으면 관련 검색에 나오지 않을 수 있다고 안내합니다."),
+
+      lx.h2("CHECK | 네 곳을 나란히 놓고 보세요"),
+      lx.table([
+        ["확인할 곳", "보는 방법"],
+        ["홈페이지", "맨 아래(푸터)와 오시는 길 페이지"],
+        ["구글 비즈니스 프로필", "구글 지도에서 업체 이름 검색"],
+        ["네이버 플레이스", "네이버 지도에서 업체 이름 검색"],
+        ["카카오맵", "카카오맵에서 업체 이름 검색"],
+      ]),
+      checklist("네 곳에서 똑같은지 볼 것", [
+        "업체 이름: 간판에 쓰는 이름과 같은가요?",
+        "주소: 층·호수까지 같은가요? 이전 전 주소가 남아 있지 않나요?",
+        "전화번호: 지금 받는 번호인가요? 옛 번호나 개인 휴대폰 번호가 남아 있지 않나요?",
+        "영업시간: 점심시간, 휴무일, 공휴일 운영까지 같은가요?",
+      ]),
+
+      lx.h2("RULE | 구글이 정한 기준"),
+      lx.table([
+        ["항목", "구글 가이드라인"],
+        ["이름", "간판, 웹사이트, 명함에 쓰는 실제 이름 그대로"],
+        ["주소", "실제 위치의 정확한 주소"],
+        ["전화번호", "업체로 바로 연결되고 업체가 직접 관리하는 번호"],
+        ["프로필 수", "업체 하나에 프로필 하나"],
+      ]),
+      callout("caution", "이름에 검색어를 붙이지 마세요", "'○○동 1등' 같은 말을 실제 이름에 없는데 붙이는 것은 실제 이름 그대로 적으라는 구글 가이드라인과 맞지 않습니다."),
+
+      lx.h2("FIX | 기준은 홈페이지 하나로"),
+      lx.p("<strong>홈페이지에 적힌 정보를 기준</strong>으로 정하고 나머지를 거기에 맞추면 헷갈리지 않습니다. 구글·네이버·카카오의 업체 정보는 각 관리 화면에서 사장님이 직접 고칠 수 있고, 홈페이지는 보통 만든 업체에 요청합니다."),
+      callout("tip", "바뀔 때마다 네 곳을 같이", "이전, 번호 변경, 영업시간 변경이 있을 때 한 곳만 고치고 끝내는 경우가 많습니다. 바꿀 때마다 네 곳을 한 번에 고치세요."),
+      lx.p(`정보를 맞췄다면, 다음은 고객 질문에 답하는 글입니다. 홈페이지 주소 아래에 글을 쌓으면 좋은 점은 <a href="/blog/guide/${COMBINE_SLUG}">홈페이지와 웹블로그를 합치면 GEO에 좋은 이유 4가지</a>에 정리했습니다.`),
+    ]),
+  },
+  // ─────────────────────────── AI에서 온 방문 확인하기 (GEO 성과) ───────────────────────────
+  // 업종 공통 글이라 카테고리는 가이드. 근거 (2026-12-21 확인):
+  // 서치 콘솔 생성형 AI 성과 보고서(AI 개요·AI 모드의 클릭·노출·CTR, 2026-08-31 전 세계 모든 속성에 제공, 노출이 적으면 안 보일 수 있음), OpenAI 크롤러 문서.
+  // "챗GPT가 링크에 utm_source=chatgpt.com 을 붙인다"는 OpenAI 공식 문서에서 찾지 못했다 — 쓰지 않는다.
+  // 관리자 화면 설명은 webblog-base 기준(lib/tracking.ts: chatgpt·perplexity 를 따로 분류, TrafficView '어디서 들어왔나요?'·'상담으로 이어졌나요?').
+  // 체험(/clinic-blog/demo)에는 유입 화면이 없다 — 체험 링크는 '글 쓰는 화면'으로만 소개한다.
+  {
+    slug: AI_TRAFFIC_SLUG,
+    categorySlug: "guide",
+    authorSlug: "weflow",
+    title: "AI에서 우리 홈페이지로 온 손님, 확인할 수 있나요? (GEO 성과 확인)",
+    summary:
+      "GEO를 해도 효과가 있는지 궁금하다면 숫자로 확인할 수 있습니다. 구글 AI 개요에서 온 방문은 서치 콘솔의 생성형 AI 성과 보고서에서, 챗GPT·퍼플렉시티에서 온 방문은 방문 통계의 유입 경로에서 볼 수 있습니다.",
+    keyPoints: [
+      "구글 AI 개요·AI 모드의 노출과 클릭은 서치 콘솔에서 볼 수 있습니다.",
+      "챗GPT·퍼플렉시티에서 온 방문은 방문 통계의 유입 경로에서 확인합니다.",
+      "방문 다음에 상담으로 이어졌는지까지 봐야 GEO 성과를 알 수 있습니다.",
+    ],
+    tags: ["GEO", "GEO 성과", "GEO 최적화", "AI 검색 최적화", "챗GPT 유입", "구글 AI 개요", "서치 콘솔", "방문 통계", "웹블로그"],
+    sources: [SRC.searchConsoleAi, SRC.googleAiFeatures, SRC.openaiBots],
+    faq: [
+      {
+        question: "서치 콘솔에 생성형 AI 보고서가 안 보여요.",
+        answer: "구글은 AI 기능에서의 노출이 충분하지 않으면 보고서가 보이지 않을 수 있다고 안내합니다. 서치 콘솔에 사이트가 등록돼 있는지도 먼저 확인하세요.",
+      },
+      {
+        question: "챗GPT에서 온 방문이 하나도 없어요.",
+        answer: "AI 로봇이 홈페이지를 막고 있지 않은지부터 확인하세요. OpenAI는 검색 로봇(OAI-SearchBot)을 막은 사이트는 챗GPT 검색 답변에 나오지 않는다고 안내합니다.",
+      },
+      {
+        question: "AI에서 온 방문이 직접 방문으로 잡힐 수도 있나요?",
+        answer: "그럴 수 있습니다. 앱이나 브라우저 설정에 따라 어디서 왔는지가 전달되지 않으면 직접 방문으로 기록됩니다. 그래서 숫자는 최소한 이만큼이라고 보시는 것이 좋습니다.",
+      },
+    ],
+    related: [ROBOTS_SLUG, NAP_SLUG, COMBINE_SLUG],
+    views: 0,
+    content: lx.doc([
+      lx.p("GEO(생성형 AI 최적화)를 시작하면 가장 먼저 드는 질문이 있습니다. <strong>\"그래서 AI에서 실제로 손님이 오나요?\"</strong>"),
+      lx.p("감으로 판단할 필요 없이, 숫자로 확인할 수 있습니다. AI 서비스마다 보는 곳이 다릅니다."),
+
+      lx.h2("GOOGLE | 구글 AI 개요는 서치 콘솔에서"),
+      lx.p("구글 서치 콘솔에는 <strong>생성형 AI 성과 보고서</strong>가 있습니다. 구글 검색의 AI 개요와 AI 모드에서 우리 사이트 링크가 몇 번 보였고, 몇 번 클릭됐는지 보여 줍니다."),
+      lx.table([
+        ["보이는 숫자", "뜻"],
+        ["노출", "AI 답변에 우리 사이트 링크가 보인 횟수"],
+        ["클릭", "AI 답변에서 우리 사이트로 들어온 횟수"],
+        ["페이지별 보기", "어떤 글이 AI 답변에 쓰였는지"],
+      ]),
+      callout("tip", "보고서가 안 보인다면", "구글은 2026년 8월 31일부터 전 세계 모든 사이트에 이 보고서를 제공한다고 안내합니다. 다만 AI 답변에서 노출이 충분하지 않으면 보이지 않을 수 있습니다."),
+
+      lx.h2("CHATGPT | 챗GPT·퍼플렉시티는 방문 통계에서"),
+      lx.p("챗GPT나 퍼플렉시티 답변의 링크를 눌러 들어온 방문은 방문 통계의 <strong>유입 경로</strong>에서 확인합니다. 들어온 곳이 chatgpt.com, perplexity.ai로 기록된 방문입니다."),
+      lx.p("다만 앱이나 브라우저 설정에 따라 출처가 전달되지 않으면 <strong>직접 방문</strong>으로 잡힐 수 있습니다. 그래서 숫자는 '최소한 이만큼'으로 보시는 것이 좋습니다."),
+
+      lx.h2("RESULT | 방문 다음, 상담까지 보세요"),
+      lx.p("AI에서 손님이 왔다고 끝이 아닙니다. <strong>어떤 글로 들어와서, 전화나 상담 버튼까지 눌렀는지</strong> 봐야 GEO가 실제 문의로 이어지는지 알 수 있습니다."),
+      checklist("한 달에 한 번 볼 것", [
+        "서치 콘솔 생성형 AI 보고서의 클릭 수와 많이 쓰인 페이지",
+        "방문 통계에서 ChatGPT·퍼플렉시티 유입 수",
+        "그 방문이 전화·상담 버튼 클릭으로 이어졌는지",
+      ]),
+
+      lx.h2("WEFLOW | 관리자 화면에서 바로 봅니다"),
+      lx.p("WEFLOW 웹블로그는 관리자 화면의 <strong>방문 통계</strong>에서 이 내용을 한눈에 볼 수 있게 만들었습니다. 따로 분석 도구를 설치하지 않아도 됩니다."),
+      lx.table([
+        ["관리자 화면", "보이는 것"],
+        ["어디서 들어왔나요?", "네이버, 구글과 함께 ChatGPT, 퍼플렉시티 유입을 따로 표시"],
+        ["많이 본 글", "고객이 가장 많이 읽은 글"],
+        ["상담으로 이어졌나요?", "전화, 네이버 톡톡, 카카오채널, 상담 버튼을 누른 수"],
+      ]),
+      lx.p(`글 쓰는 화면은 <a href="/clinic-blog/demo">관리자페이지 체험</a>에서 직접 써 볼 수 있습니다. AI가 우리 홈페이지를 읽을 수 있는지는 <a href="/blog/guide/${ROBOTS_SLUG}">AI 로봇 차단 점검</a>에서 먼저 확인해 보세요.`),
     ]),
   },
 ];

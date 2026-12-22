@@ -139,5 +139,9 @@ export const lx = {
     );
     return { type: "block", version: 2, format: "", fields: { id: rowId(), blockName: "", ...withIds } };
   },
+  // 본문 이미지 — file 은 public/ 아래 경로. 아직 미디어 id 가 없으므로 value 에 파일 표시만 남기고,
+  // design/blog-thumbnails/create-posts.ts 가 글을 만들기 전에 미디어로 올려 id 로 바꾼다
+  image: (file: string, alt: string, caption?: string): LexicalNode =>
+    ({ type: "upload", version: 3, format: "", id: rowId(), relationTo: "media", value: { __file: file, alt }, fields: caption ? { caption } : {} }) as unknown as LexicalNode,
   doc: (children: LexicalNode[]): LexicalState => ({ root: { type: "root", children, ...base } }),
 };

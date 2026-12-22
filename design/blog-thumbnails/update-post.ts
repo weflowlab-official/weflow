@@ -5,7 +5,25 @@
 //
 // 실행: 뒤에 고칠 글의 slug 를 붙인다.
 //   BLOG_URL=https://weflowlab.kr BLOG_EMAIL=... BLOG_PASSWORD='...' npx tsx design/blog-thumbnails/update-post.ts naver-blog-vs-web-blog
-import { articles } from "../../blog/lib/articles";
+import { articles as baseArticles } from "../../blog/lib/articles";
+import { clinicGuideArticles } from "../../blog/lib/clinicGuideArticles";
+
+const articles = [...baseArticles, ...clinicGuideArticles];
+
+// 본문 이미지(lx.image) — 이미 올라간 미디어를 alt 로 찾아 id 로 바꾼다 (처음 올리는 이미지는 create-posts.ts 로)
+async function resolveBodyImages(node: unknown, token: string): Promise<void> {
+  if (!node || typeof node !== "object") return;
+  const n = node as { type?: string; value?: { __file?: string; alt?: string } | number; children?: unknown[]; root?: unknown };
+  if (n.type === "upload" && n.value && typeof n.value === "object" && n.value.__file) {
+    const alt = n.value.alt ?? "";
+    const id = (await api("GET", `/media?where[alt][equals]=${encodeURIComponent(alt)}&sort=-createdAt&limit=1&depth=0`, undefined, token)).docs?.[0]?.id;
+    if (!id) throw new Error(`사이트에 없는 본문 이미지: ${n.value.__file}`);
+    n.value = id;
+    return;
+  }
+  for (const c of n.children ?? []) await resolveBodyImages(c, token);
+  if (n.root) await resolveBodyImages(n.root, token);
+}
 
 const API = `${(process.env.BLOG_URL || "http://localhost:3000").replace(/\/$/, "")}/api/blog`;
 const slugs = process.argv.slice(2);
@@ -31,6 +49,7 @@ async function api(method: string, url: string, body?: unknown, token?: string) 
     if (!a) throw new Error(`articles.ts 에 없는 글: ${slug}`);
     const post = (await api("GET", `/posts?where[slug][equals]=${encodeURIComponent(slug)}&limit=1&depth=0`, undefined, token)).docs?.[0];
     if (!post) throw new Error(`사이트에 없는 글: ${slug}`);
+    await resolveBodyImages(a.content, token);
     await api("PATCH", `/posts/${post.id}`, {
       _status: "published",
       title: a.title,

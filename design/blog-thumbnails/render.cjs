@@ -12,7 +12,7 @@ const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(DIR, '../../pu
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
-function html(p, photo) {
+function html(p, photo, overlay) {
   // 라벨 — 쉼표 뒤에서 두 줄로 ("병의원 홍보, / 고민이라면?")
   const label = p.label.includes(', ') ? p.label.replace(', ', ',<br>') : esc(p.label)
   return `<!doctype html><html><head><meta charset="utf-8">
@@ -37,17 +37,18 @@ function html(p, photo) {
 </style></head><body>
 <div class="card">
   <div class="frame"></div>
+  ${overlay ? `<img src="${overlay}" alt="" style="position:absolute;inset:0;width:2000px;height:2000px">` : ''}
   <div class="label">${label}</div>
   <div class="sub">${p.sub.map(esc).join('<br>')}</div>
-  <div class="big" id="big">${esc(p.big)}</div>
+  <div class="big" id="big" data-max="${p.bigMax || 1800}">${esc(p.big)}</div>
   <div class="en">${esc(p.en)}</div>
   <div class="band"><img src="${logo}" alt=""><b>WEFLOW</b><span>웹블로그</span></div>
 </div>
 <script>
-  // 강조 글씨 — 기본 260px, 테두리 오른쪽(1840px) 안에 들어갈 때까지 줄인다
+  // 강조 글씨 — 기본 260px, 테두리 오른쪽(1840px) 안에 들어갈 때까지 줄인다 (오른쪽에 화면 사진을 둔 글은 posts.json 의 bigMax 까지)
   const el = document.getElementById('big'); let fs = 260
   el.style.fontSize = fs + 'px'
-  while (el.getBoundingClientRect().right > 1800 && fs > 120) { fs -= 4; el.style.fontSize = fs + 'px' }
+  while (el.getBoundingClientRect().right > +el.dataset.max && fs > 120) { fs -= 4; el.style.fontSize = fs + 'px' }
 </script>
 </body></html>`
 }
@@ -62,10 +63,13 @@ function html(p, photo) {
     if (!file) continue
     const ext = path.extname(file).slice(1).replace('jpg', 'jpeg')
     const photo = `data:image/${ext};base64,` + fs.readFileSync(file).toString('base64')
-    await page.setContent(html(p, photo), { waitUntil: 'networkidle' })
+    // 사진 위·흰 테두리 위에 올릴 그림(투명 PNG) — photos/<slug>-overlay.png 가 있으면 쓴다 (예: 제작 사례 글의 폰 화면)
+    const ov = path.join(DIR, 'photos', `${p.slug}-overlay.png`)
+    const overlay = fs.existsSync(ov) ? 'data:image/png;base64,' + fs.readFileSync(ov).toString('base64') : ''
+    await page.setContent(html(p, photo, overlay), { waitUntil: 'networkidle' })
     await page.evaluate(() => document.fonts.ready)
     // 글꼴이 늦게 들어오면 강조 글씨 폭이 바뀌므로 한 번 더 맞춘다
-    await page.evaluate(() => { const el = document.getElementById('big'); let fs = 260; el.style.fontSize = fs + 'px'; while (el.getBoundingClientRect().right > 1800 && fs > 120) { fs -= 4; el.style.fontSize = fs + 'px' } })
+    await page.evaluate(() => { const el = document.getElementById('big'); let fs = 260; el.style.fontSize = fs + 'px'; while (el.getBoundingClientRect().right > +el.dataset.max && fs > 120) { fs -= 4; el.style.fontSize = fs + 'px' } })
     const out = path.join(DIR, 'out', `${p.slug}-1.png`)
     await page.screenshot({ path: out })
     console.log('saved', path.relative(DIR, out))
