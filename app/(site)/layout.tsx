@@ -7,6 +7,7 @@ import '../../styles/globals.css'
 import ClientLayout from '@/components/ClientLayout'
 import Analytics from '@/components/Analytics'
 import NaverAds from '@/components/NaverAds'
+import FraudGuard from '@/components/FraudGuard'
 import GoogleAds from '@/components/GoogleAds'
 import PageTracker from '@/components/PageTracker'
 import Clarity from '@/components/Clarity'
@@ -160,6 +161,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ClientLayout>{children}</ClientLayout>
         <Analytics />
         <NaverAds />
+        {/* 네이버 광고 대행사 부정 클릭(광고 유입 IP) 확인 스크립트 */}
+        <FraudGuard />
         <GoogleAds />
         <PageTracker />
         {/* 방문자 행동 기록(Clarity) — 웹블로그와 같은 프로젝트. 관리자(/admin)는 스크립트 안에서 뺀다 */}

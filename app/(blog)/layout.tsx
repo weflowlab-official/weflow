@@ -11,6 +11,7 @@ import PageTracker from "@/components/PageTracker";
 import Clarity from "@/components/Clarity";
 import GoogleAds from "@/components/GoogleAds";
 import NaverAds from "@/components/NaverAds";
+import FraudGuard from "@/components/FraudGuard";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000";
 
@@ -93,6 +94,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {!isPreview && <GoogleAds />}
         {/* 네이버 검색광고 전환추적 공통 스크립트 — 사이트 레이아웃과 같은 것. 웹블로그 견적 폼의 전환 신호(trackNaverLead)가 이게 있어야 나간다 */}
         {!isPreview && <NaverAds />}
+        {/* 네이버 광고 대행사 부정 클릭(광고 유입 IP) 확인 스크립트 — 사이트 레이아웃과 같은 것 */}
+        {!isPreview && <FraudGuard />}
       </body>
     </html>
   );
