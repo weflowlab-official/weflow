@@ -29,6 +29,13 @@ const SRC = {
   localRanking: { label: "Google 비즈니스 프로필 · 지역 검색 순위 높이기", href: "https://support.google.com/business/answer/7091", description: "정보가 완전하고 정확한 업체가 지역 검색에 더 잘 나온다고 안내하는 구글 도움말." },
   searchConsoleAi: { label: "Google 서치 콘솔 · 생성형 AI 성과 보고서", href: "https://support.google.com/webmasters/answer/16984139", description: "구글 AI 개요·AI 모드에서 우리 사이트 링크가 보인 수와 클릭 수를 보여 주는 서치 콘솔 보고서 안내." },
   googleAiFeatures: { label: "Google 검색 센터 · AI 기능과 웹사이트", href: "https://developers.google.com/search/docs/appearance/ai-features", description: "구글 AI 답변에 지역 업체 정보가 나올 수 있고, 비즈니스 프로필이 도움이 된다고 안내하는 문서." },
+  titleLink: { label: "Google 검색 센터 · 제목 링크 권장사항", href: "https://developers.google.com/search/docs/appearance/title-link", description: "페이지마다 내용을 설명하는 서로 다른 제목을 쓰라고 안내하는 구글 문서." },
+  snippet: { label: "Google 검색 센터 · 검색 결과 설명(스니펫)", href: "https://developers.google.com/search/docs/appearance/snippet", description: "모든 페이지에 같은 설명을 넣는 것은 도움이 되지 않고, 페이지마다 다른 설명을 쓰라고 안내하는 구글 문서." },
+  structuredData: { label: "Google 검색 센터 · 구조화 데이터 소개", href: "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data", description: "구조화 데이터로 페이지의 의미를 구글에 분명하게 알려 줄 수 있다고 안내하는 구글 문서." },
+  hreflang: { label: "Google 검색 센터 · 언어·지역별 페이지 알리기", href: "https://developers.google.com/search/docs/specialty/international/localized-versions", description: "언어·지역별로 다른 버전의 페이지가 있으면 hreflang 으로 구글에 알리는 방법을 안내하는 문서." },
+  siteMove: { label: "Google 검색 센터 · 주소가 바뀌는 사이트 이전", href: "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes", description: "옛 주소를 새 주소로 영구 이동(301) 연결하고, 연결을 적어도 1년 유지하라고 안내하는 구글 문서." },
+  doINeedSeo: { label: "Google 검색 센터 · SEO 업체가 필요한가요?", href: "https://developers.google.com/search/docs/fundamentals/do-i-need-seo", description: "누구도 구글 1위를 보장할 수 없다는 점과, 업체를 고를 때 조심할 점·물어볼 질문을 정리한 구글 문서." },
+  spamPolicies: { label: "Google 검색 센터 · 스팸 정책", href: "https://developers.google.com/search/docs/essentials/spam-policies", description: "정책을 어긴 사이트는 순위가 낮아지거나 검색 결과에 나오지 않을 수 있다고 밝힌 구글 문서." },
 };
 
 const callout = (variant: "tip" | "caution" | "summary", title: string, text: string) => lx.block({ blockType: "callout", variant, title, text });
@@ -63,6 +70,9 @@ const NAVER_SA_SLUG = "hospital-homepage-naver-search-advisor";
 const ROBOTS_SLUG = "ai-crawler-robots-txt-geo";
 const NAP_SLUG = "business-name-address-phone-geo";
 const AI_TRAFFIC_SLUG = "ai-referral-traffic-geo-check";
+const ALT_SLUG = "image-alt-text-geo";
+const KEEP_DESIGN_SLUG = "existing-homepage-geo-keep-design";
+const AGENCY_FLAG_SLUG = "geo-agency-guarantee-red-flags";
 // 병원 홈페이지 무료 진단 — 병의원 랜딩의 진단 페이지 (제작 방식·보안·AI 검색 준비도를 본다)
 const CHECK_URL = "/clinic-blog/check";
 
@@ -1340,7 +1350,7 @@ export const clinicGuideArticles: Article[] = [
     ]),
   },
   // ─────────────────────────── 홈페이지 업체와 계약이 끝날 때 받아야 할 것 ───────────────────────────
-  // 2026-12 WEFLOW 가 고객 사이트를 고객 명의 계정으로 넘기며(1666·kpsc) 실제로 챙긴 항목을 병원 입장에서 정리. ERA_SLUG 의 '업체에 묶이지 않는 구조'를 깊게 다룬다
+  // 2026-12 WEFLOW 가 고객 사이트를 고객 명의 계정으로 넘기며(고객 사이트 두 곳) 실제로 챙긴 항목을 병원 입장에서 정리. ERA_SLUG 의 '업체에 묶이지 않는 구조'를 깊게 다룬다
   {
     slug: HANDOVER_SLUG,
     categorySlug: "clinic",
@@ -1835,6 +1845,208 @@ export const clinicGuideArticles: Article[] = [
         ["상담으로 이어졌나요?", "전화, 네이버 톡톡, 카카오채널, 상담 버튼을 누른 수"],
       ]),
       lx.p(`글 쓰는 화면은 <a href="/clinic-blog/demo">관리자페이지 체험</a>에서 직접 써 볼 수 있습니다. AI가 우리 홈페이지를 읽을 수 있는지는 <a href="/blog/guide/${ROBOTS_SLUG}">AI 로봇 차단 점검</a>에서 먼저 확인해 보세요.`),
+    ]),
+  },  // ─────────────────────────── 사진 설명(alt) 점검 (GEO 기본 점검) ───────────────────────────
+  // 업종 공통 글이라 카테고리는 가이드. 근거 (2026-12-23 확인): 구글 이미지 권장사항 문서 —
+  // 대체 텍스트가 이미지 메타데이터 중 가장 중요, 화면 읽기 프로그램 접근성, 구글은 대체 텍스트·컴퓨터 비전·페이지 내용으로 이미지를 이해,
+  // 캡션·이미지 제목 포함 페이지 내용에서 정보를 뽑음, 관련 글 가까이에 둘 것, 검색어 나열은 스팸으로 보일 수 있음, 파일 이름은 짧고 설명적으로.
+  // "AI가 alt 를 읽어 인용한다"는 문서에 없다 — 쓰지 않는다. 관리자 설명은 webblog-base(collections/Media.ts: '사진 설명' 필수 칸·안내 문구) 기준.
+  {
+    slug: ALT_SLUG,
+    categorySlug: "guide",
+    authorSlug: "weflow",
+    title: "사진 설명(alt), 비워 두지 않았나요? (GEO 기본 점검)",
+    summary:
+      "검색엔진은 사진을 사람처럼 보지 못합니다. 구글은 사진에 붙은 설명(대체 텍스트)과 주변 글을 함께 읽고 사진을 이해한다고 안내합니다. 글에 사진을 넣을 때 한 줄 설명만 제대로 적어도 됩니다.",
+    keyPoints: [
+      "구글은 대체 텍스트(alt)를 사진 정보 중 가장 중요한 것으로 꼽습니다.",
+      "사진은 관련 글 가까이에 두고, 무엇이 있는지 한 줄로 적습니다.",
+      "검색어만 나열한 설명은 스팸으로 보일 수 있습니다.",
+    ],
+    tags: ["GEO", "GEO 최적화", "AI 검색 최적화", "대체 텍스트", "alt", "이미지 SEO", "검색엔진 최적화", "웹블로그"],
+    sources: [SRC.googleImage],
+    faq: [
+      {
+        question: "사진 설명을 잘 쓰면 검색에 바로 나오나요?",
+        answer: "아닙니다. 사진 설명은 검색엔진이 사진을 이해하도록 돕는 기본 준비이고, 무엇을 보여 줄지는 검색엔진이 정합니다.",
+      },
+      {
+        question: "사진 설명은 얼마나 길게 쓰나요?",
+        answer: "사진에 무엇이 있는지 한 줄이면 충분합니다. 구글도 '강아지'보다 '공을 물어 오는 달마시안 강아지'처럼 구체적인 설명을 좋은 예로 듭니다.",
+      },
+      {
+        question: "사진 파일 이름도 중요한가요?",
+        answer: "구글은 파일 이름도 사진 내용을 아주 약하게 알려 준다고 안내합니다. 'IMG00023.JPG'보다 짧고 내용을 알 수 있는 이름이 낫습니다.",
+      },
+    ],
+    related: [IMAGE_SLUG, NAP_SLUG, ROBOTS_SLUG],
+    views: 0,
+    content: lx.doc([
+      lx.p("글에 사진은 정성껏 넣었는데, 사진 설명 칸은 비워 두거나 'image1'처럼 두는 경우가 많습니다. 사람 눈에는 똑같이 보여도 검색엔진에는 차이가 납니다."),
+      lx.p(`검색엔진과 AI가 우리 글을 제대로 읽게 하는 것이 <strong>GEO(생성형 AI 최적화)의 기본</strong>입니다. 사진 설명은 그중 가장 쉽게 챙길 수 있는 부분입니다.`),
+
+      lx.h2("WHY | 검색엔진은 사진을 글로 이해합니다"),
+      lx.p("구글은 사진에 붙이는 정보 중 <strong>대체 텍스트(alt)가 가장 중요하다</strong>고 안내합니다. 구글은 대체 텍스트, 사진을 분석하는 기술, 페이지 내용을 함께 써서 사진이 무엇인지 이해합니다."),
+      lx.p("대체 텍스트는 사진을 볼 수 없는 분이 쓰는 <strong>화면 읽기 프로그램</strong>도 읽습니다. 검색엔진과 사람 모두를 위한 칸입니다."),
+
+      lx.h2("CHECK | 이렇게 쓰세요"),
+      lx.table([
+        ["", "사진 설명 예시"],
+        ["나쁨", "(비어 있음)"],
+        ["나쁨", "안과 라식 라섹 스마일라식 시력교정 추천 잘하는곳"],
+        ["보통", "검사 장면"],
+        ["좋음", "라식 수술 전 각막 두께를 재는 검사 장면"],
+      ]),
+      checklist("글에 사진을 넣을 때 볼 것", [
+        "사진에 무엇이 있는지 한 줄로 적었나요?",
+        "검색어를 나열하지 않았나요?",
+        "사진이 관련 내용 가까이에 있나요?",
+        "파일 이름이 'IMG_0001'이 아니라 내용을 알 수 있는 이름인가요?",
+      ]),
+      callout("caution", "검색어를 늘어놓지 마세요", "구글은 대체 텍스트를 검색어로 채우면 보는 사람에게 좋지 않고, 사이트가 스팸으로 보일 수 있다고 안내합니다."),
+
+      lx.h2("TIP | 사진은 관련 글 옆에"),
+      lx.p("구글은 사진 설명뿐 아니라 <strong>캡션과 페이지 내용</strong>에서도 사진 정보를 읽는다고 안내합니다. 그래서 사진은 관련 내용이 있는 문단 가까이에 두는 것이 좋습니다."),
+      lx.p(`중요한 안내를 사진 한 장에 글자로 넣는 것도 피하세요. 그 이유는 <a href="/blog/clinic/${IMAGE_SLUG}">병원 홈페이지가 통이미지면 검색에 안 나오는 이유</a>에 정리했습니다.`),
+
+      lx.h2("WEFLOW | 사진 설명을 빠뜨릴 수 없게"),
+      lx.p("WEFLOW가 만드는 웹블로그는 관리자에서 사진을 올릴 때 <strong>'사진 설명' 칸을 채워야 저장</strong>됩니다. 칸 옆에 '사진에 무엇이 있는지 한 줄로' 쓰라는 안내도 함께 보여, 처음 쓰는 분도 빠뜨리지 않습니다."),
+      lx.p(`글 쓰는 화면은 <a href="/clinic-blog/demo">관리자페이지 체험</a>에서 직접 써 볼 수 있습니다.`),
+    ]),
+  },
+  // ─────────────────────────── 디자인은 그대로, 기존 홈페이지에 GEO (실제 의뢰 사례) ───────────────────────────
+  // 2026-12-23 견적 의뢰(PHP·진료 페이지 수십 개·4개 언어·디자인 유지)를 병원이 드러나지 않게 쓴 글. 근거 (2026-12-24 확인):
+  // AI 기능 문서 — SEO 기본이 그대로 중요, 생성형 AI 검색에 구조화 데이터 필수 아님·특별한 마크업 없음 / 제목 링크·스니펫 문서 — 페이지마다 다른 제목·설명 /
+  // 구조화 데이터 소개 — 페이지 의미의 '분명한 단서' / hreflang 문서 / 사이트 이전 문서 — 서버 쪽 영구 리디렉션, 관련 없는 메인 하나로 몰지 말 것, 적어도 1년 유지.
+  // FAQ 리치 결과는 2026년 구글 검색에서 없어졌다 — FAQ 구조화 데이터로 노출된다고 쓰지 않는다.
+  {
+    slug: KEEP_DESIGN_SLUG,
+    categorySlug: "clinic",
+    authorSlug: "weflow",
+    title: "디자인은 그대로, 기존 홈페이지에 GEO 입히는 법",
+    summary:
+      "디자인은 마음에 드는데 AI 검색 준비가 안 된 병원 홈페이지라면, 다시 디자인할 필요는 없습니다. 페이지마다 제목·설명과 병원 정보 구조를 갖추고, 언어별 페이지와 기존 주소를 제대로 연결하는 것이 핵심입니다.",
+    keyPoints: [
+      "구글은 AI 검색에도 기존 SEO 기본이 그대로 중요하다고 안내합니다.",
+      "페이지마다 다른 제목·설명과 병원 정보 구조화를 갖춥니다.",
+      "주소가 바뀌면 옛 주소를 같은 내용의 새 주소로 영구 연결(301)합니다.",
+    ],
+    tags: ["GEO", "GEO 최적화", "AI 검색 최적화", "병원 홈페이지 리뉴얼", "기존 홈페이지", "다국어 홈페이지", "301 리디렉션", "구조화 데이터"],
+    sources: [SRC.googleAiFeatures, SRC.titleLink, SRC.snippet, SRC.structuredData, SRC.hreflang, SRC.siteMove],
+    faq: [
+      {
+        question: "디자인을 바꾸지 않아도 GEO가 되나요?",
+        answer: "네. 구글은 AI 검색에 나오기 위해 따로 특별한 파일이나 마크업이 필요하지 않고, 기존 SEO 기본이 그대로 중요하다고 안내합니다. 화면 모양보다 페이지 안의 글과 정보 구조가 중요합니다.",
+      },
+      {
+        question: "구조화 데이터를 넣으면 AI 검색에 나오나요?",
+        answer: "그렇지 않습니다. 구글은 생성형 AI 검색에 구조화 데이터가 필수는 아니라고 밝힙니다. 구조화 데이터는 페이지가 무엇에 관한 것인지 검색엔진에 분명하게 알려 주는 단서이고, 무엇을 보여 줄지는 검색엔진이 정합니다.",
+      },
+      {
+        question: "새로 만들면 기존 검색 노출이 사라지나요?",
+        answer: "옛 주소를 같은 내용의 새 주소로 영구 이동(301) 연결해 두면, 구글은 새 주소를 검색 결과에 보여 줍니다. 구글은 이 연결을 적어도 1년 유지하라고 권합니다.",
+      },
+    ],
+    related: [GEO_SLUG, RENEWAL_SLUG, GNUBOARD_SLUG],
+    views: 0,
+    content: lx.doc([
+      lx.p("최근 이런 의뢰를 받았습니다. \"디자인은 마음에 들어요. 그런데 AI 검색에도 병원 정보가 제대로 읽혔으면 좋겠어요.\" 오래된 PHP로 만든 병원 홈페이지였고, 진료 페이지가 수십 개에 언어가 4개였습니다."),
+      lx.p("결론부터 말하면 <strong>디자인을 바꿀 필요는 없습니다.</strong> GEO는 화면 모양이 아니라 페이지 안의 정보 구조 문제이기 때문입니다."),
+
+      lx.h2("WHY | AI 검색도 기본은 같습니다"),
+      lx.p("구글은 AI 기능에 나오는 데에도 <strong>기존 SEO 기본이 그대로 중요</strong>하다고 안내합니다. AI 검색을 위해 따로 특별한 파일이나 마크업을 만들 필요는 없다고도 밝힙니다."),
+      lx.p("그래서 할 일은 새 디자인이 아니라, 검색엔진과 AI가 읽을 정보를 페이지마다 제대로 갖추는 것입니다."),
+
+      lx.h2("CHECK | 페이지마다 할 일"),
+      lx.table([
+        ["할 일", "내용"],
+        ["제목", "페이지마다 다른, 내용을 설명하는 제목"],
+        ["설명", "페이지마다 다른 한두 문장 요약"],
+        ["제목 구조", "큰 제목·작은 제목을 순서대로"],
+        ["사진 설명", "사진마다 무엇이 있는지 한 줄"],
+        ["구조화 데이터", "병원·의료진·진료 정보를 검색엔진이 읽는 형식으로"],
+      ]),
+      lx.p("구글은 페이지마다 내용을 설명하는 <strong>서로 다른 제목</strong>을 쓰라고 안내합니다. 모든 페이지에 같은 설명을 넣는 것은 도움이 되지 않는다고도 밝힙니다."),
+      lx.p(`구조화 데이터는 페이지가 무엇에 관한 것인지 구글에 <strong>분명한 단서</strong>를 주는 방법입니다. 병원 이름·주소·전화번호를 모든 페이지에 똑같이 맞추는 것도 함께 챙기세요. 사진 설명 쓰는 법은 <a href="/blog/guide/${ALT_SLUG}">사진 설명(alt) 점검</a>에 정리했습니다.`),
+      callout("caution", "페이지 수 × 언어 수만큼 해야 합니다", "진료 페이지가 수십 개이고 언어가 4개면, 이 작업을 페이지마다, 언어마다 해야 합니다. 같은 제목과 설명을 찍어 내듯 넣으면 의미가 없습니다."),
+
+      lx.h2("TIP | 다국어와 기존 주소, 놓치지 마세요"),
+      steps("새로 만들 때 꼭 챙길 두 가지", [
+        ["언어별 페이지 연결 (hreflang)", "같은 내용의 영어·중국어·일본어 페이지가 있다면 서로 연결해 구글에 알려 줍니다. 구글은 언어·지역별 버전이 있으면 이를 알려 달라고 안내합니다."],
+        ["기존 주소 연결 (301)", "기술을 바꾸면 주소가 바뀝니다. 옛 주소를 새 주소로 영구 이동 연결하면 구글은 새 주소를 검색 결과에 보여 줍니다. 옛 주소를 모두 메인 하나로 보내지 말고, 같은 내용의 새 페이지로 하나씩 연결합니다."],
+      ]),
+      lx.p("구글은 이 연결을 <strong>적어도 1년</strong>은 유지하라고 권합니다."),
+
+      lx.h2("WEFLOW | 디자인은 그대로, 속은 새로"),
+      lx.p("WEFLOW는 이런 경우 지금 디자인을 그대로 살리고, 최신 웹 기술(Next.js)로 다시 짜면서 위 작업을 페이지마다 넣습니다."),
+      lx.p(`지금 홈페이지 상태는 <a href="${CHECK_URL}">병원 홈페이지 무료 진단</a>에서 주소만 넣어 확인할 수 있습니다.`),
+    ]),
+  },
+  // ─────────────────────────── 'AI 검색 상위 노출 보장' 조심 (GEO 대행 영업 거르기) ───────────────────────────
+  // 근거 (2026-12-28 확인): do-i-need-seo — "No one can guarantee a #1 ranking", 보장하면 다른 곳을 찾으라, "special relationship" 주장 주의,
+  // 무엇을 할지 설명 안 하는 업체 주의, 갑자기 연락해 오는 업체 주의, 맡긴 업체 행동의 책임은 사이트 주인, 질문 예시(결과·기간, 업종 경험).
+  // AI 기능 문서 — 특별한 schema.org 마크업 불필요, llms.txt 등 새 파일 불필요("Google Search ignores them"), SEO 기본 그대로, "Indexing and serving aren't guaranteed".
+  // 스팸 정책 — 어기면 순위가 낮아지거나 결과에 나오지 않을 수 있음. 다른 AI 서비스가 llms.txt 를 쓰는지는 확인 안 함 — 쓰지 않는다.
+  {
+    slug: AGENCY_FLAG_SLUG,
+    categorySlug: "guide",
+    authorSlug: "weflow",
+    title: "'AI 검색 상위 노출 보장', 이런 말은 조심하세요 (GEO 업체 고르기)",
+    summary:
+      "GEO·AI 검색 최적화를 내세운 영업이 늘고 있습니다. 구글은 누구도 1위를 보장할 수 없고, AI 검색에 필요한 특별한 마크업이나 파일도 없다고 안내합니다. 구글이 직접 정리한 기준으로 걸러야 할 말을 모았습니다.",
+    keyPoints: [
+      "구글은 누구도 1위를 보장할 수 없다고 밝힙니다.",
+      "AI 검색용 특별한 마크업이나 llms.txt 같은 파일은 필요 없다고 안내합니다.",
+      "맡긴 업체가 한 일의 책임은 결국 사이트 주인에게 있습니다.",
+    ],
+    tags: ["GEO", "GEO 최적화", "AI 검색 최적화", "GEO 대행", "SEO 업체", "상위 노출 보장", "llms.txt", "검색엔진 최적화"],
+    sources: [SRC.doINeedSeo, SRC.googleAiFeatures, SRC.spamPolicies],
+    faq: [
+      {
+        question: "GEO 업체에 맡기면 안 되나요?",
+        answer: "아닙니다. 검색엔진과 AI가 사이트를 잘 읽도록 기본을 갖추는 데 도움을 받을 수 있습니다. 다만 순위나 노출을 보장한다는 곳은 피하는 것이 좋습니다.",
+      },
+      {
+        question: "llms.txt 파일을 넣으면 AI 검색에 나오나요?",
+        answer: "구글은 AI 검색에 나오려고 llms.txt 같은 새 파일을 만들 필요가 없고, 구글 검색은 이런 파일을 쓰지 않는다고 밝힙니다. 이 파일 하나로 노출이 달라진다는 말은 믿지 마세요.",
+      },
+      {
+        question: "업체가 한 작업 때문에 불이익을 받을 수도 있나요?",
+        answer: "네. 구글은 맡긴 업체의 행동에 대한 책임이 결국 사이트 주인에게 있다고 안내합니다. 스팸 정책을 어기면 순위가 낮아지거나 검색 결과에서 빠질 수 있습니다.",
+      },
+    ],
+    related: [GEO_SLUG, ROBOTS_SLUG, KEEP_DESIGN_SLUG],
+    views: 0,
+    content: lx.doc([
+      lx.p("요즘 'GEO', 'AI 검색 최적화'를 내세운 영업 전화와 메일이 많습니다. 새로운 말이라 판단하기 어렵지만, 구글이 직접 정리한 기준으로 대부분 걸러 낼 수 있습니다."),
+
+      lx.h2("WHY | 누구도 순위를 보장할 수 없습니다"),
+      lx.p("구글은 업체 선택 안내 문서에서 <strong>누구도 구글 1위를 보장할 수 없다</strong>고 밝힙니다. 1위를 보장한다면 다른 곳을 찾으라고까지 적었습니다."),
+      lx.p("AI 검색도 마찬가지입니다. 구글은 AI 검색을 위한 특별한 마크업이나 파일은 필요 없고, <strong>기존 SEO 기본이 그대로 중요</strong>하다고 안내합니다. 검색 결과에 나오는 것 자체도 보장되지 않는다고 밝힙니다."),
+
+      lx.h2("CHECK | 이런 말은 조심하세요"),
+      lx.table([
+        ["이런 말", "구글 안내"],
+        ["\"AI 검색 상위 노출 보장\"", "누구도 1위를 보장할 수 없음"],
+        ["\"구글과 특별한 관계가 있어요\"", "이런 주장을 하는 업체를 조심하라고 안내"],
+        ["\"llms.txt만 넣으면 돼요\"", "구글 검색은 이런 파일을 쓰지 않음"],
+        ["\"AI용 특수 마크업이 필요해요\"", "특별한 마크업은 필요 없음"],
+        ["\"방법은 알려 드릴 수 없어요\"", "무엇을 할지 설명하지 않는 업체를 조심"],
+      ]),
+      lx.p("구글은 <strong>갑자기 메일로 연락해 오는 업체</strong>도 조심하라고 안내합니다."),
+      callout("caution", "결과는 사이트 주인이 책임집니다", "구글은 맡긴 업체가 한 일의 책임은 결국 사이트 주인에게 있다고 안내합니다. 스팸 정책을 어기면 순위가 낮아지거나 검색 결과에서 빠질 수 있습니다."),
+
+      lx.h2("TIP | 계약 전에 이렇게 물어보세요"),
+      checklist("구글이 권하는 질문 중 일부", [
+        "어떤 결과를, 언제쯤 기대할 수 있나요?",
+        "우리 업종에서 해 본 경험이 있나요?",
+        "사이트에 구체적으로 무엇을 바꾸는지 설명해 주실 수 있나요?",
+      ]),
+      lx.p("구글은 업체에 물어볼 질문 목록을 문서에 더 정리해 두었습니다. 출처에서 확인할 수 있습니다."),
+
+      lx.h2("WEFLOW | 보장 대신 기본을"),
+      lx.p("WEFLOW는 검색 순위나 AI 노출을 약속하지 않습니다. 대신 페이지마다 제목·설명, 병원·업체 정보, 사진 설명처럼 <strong>검색엔진과 AI가 읽을 기본</strong>을 갖추고, 무엇을 바꿨는지 설명해 드립니다."),
+      lx.p(`지금 홈페이지 상태는 <a href="${CHECK_URL}">무료 진단</a>에서 주소만 넣어 확인할 수 있습니다.`),
     ]),
   },
 ];

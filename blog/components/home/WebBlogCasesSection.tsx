@@ -33,14 +33,6 @@ const CASES: Case[] = [
     image: "pureun",
     count: 5,
   },
-  {
-    name: "KPSC",
-    category: "기업",
-    desc: "회사 소식과 나눔·파트너십 이야기를 전하는 웹블로그",
-    href: "https://helplus.kr/blog",
-    image: "kpsc",
-    count: 5,
-  },
 ];
 
 const navButton =
@@ -114,7 +106,7 @@ export function WebBlogCasesSection() {
           </h2>
         </Reveal>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 md:mt-10 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 md:mt-10">
           {CASES.map((c, i) => (
             <Reveal key={c.name} variant="fade-up" delay={0.1 * i}>
               <CaseCard c={c} />

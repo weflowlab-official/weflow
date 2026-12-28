@@ -404,111 +404,6 @@ export const portfolios: Portfolio[] = [
     },
   },
   {
-    slug: 'kpsc',
-    name: 'KPSC',
-    category: '기업/비즈니스',
-    plan: '홈페이지',
-    desc: '지속 가능한 미래 에너지 생태계 구축',
-    url: 'https://helplus.kr/',
-    images: [
-      '/images/cases/cases-kpsc/cases-kpsc-01.webp',
-      '/images/cases/cases-kpsc/cases-kpsc-02.webp',
-      '/images/cases/cases-kpsc/cases-kpsc-03.webp',
-      '/images/cases/cases-kpsc/cases-kpsc-04.webp',
-      '/images/cases/cases-kpsc/cases-kpsc-05.webp',
-      '/images/cases/cases-kpsc/cases-kpsc-06.webp',
-      '/images/cases/cases-kpsc/cases-kpsc-07.webp',
-      '/images/cases/cases-kpsc/cases-kpsc-08.webp',
-      '/images/cases/cases-kpsc/cases-kpsc-09.webp',
-      '/images/cases/cases-kpsc/cases-kpsc-10.webp',
-    ],
-    detail: {
-      summary: '보이는 모습은 그대로 두고, 속만 새로 지었습니다.',
-      duration: '2주',
-      poster: { from: '#0e2c63', to: '#2266cf', ink: '#f2f7ff', mark: 'KPSC' },
-      quotes: [
-        '지금 홈페이지 구성은 그대로 유지하고 싶어요',
-        '주소창에 안전하지 않다고 뜨는 게 신경 쓰입니다',
-        '오래된 방식이라 손보기가 어렵다고 하더라고요',
-      ],
-      background:
-        '이미 쓰고 계신 홈페이지가 있었습니다. 다만 10년 전 기술로 만들어져 보안 연결이 되지 않았고, 브라우저가 방문자에게 경고를 띄우는 상태였습니다. 구성은 익숙한 그대로 두면서 기반만 바꾸는 리뉴얼이었습니다.',
-      points: [
-        {
-          title: '보안 경고부터 없애기',
-          body:
-            '암호화되지 않은 연결이라 방문자에게 "안전하지 않음"이 표시되고 있었습니다. 보안 연결로 옮겨 그 문구가 사라지게 했습니다.\n기관 홈페이지에서는 이 한 줄이 신뢰를 좌우합니다.',
-        },
-        {
-          title: '익숙한 구성은 그대로',
-          body:
-            '메뉴와 화면 구성을 기존과 같게 유지했습니다. 리뉴얼했다고 이용하시던 분들이 헤매면 안 되니까요. 바뀐 것은 눈에 보이지 않는 부분입니다.',
-        },
-        {
-          title: '앞으로 고칠 수 있는 구조로',
-          body:
-            '오래된 방식은 수정할 때마다 손이 많이 갑니다. 지금 쓰이는 기술로 다시 세워, 내용을 바꾸거나 기능을 더할 때 부담이 적어졌습니다.',
-        },
-      ],
-      features: ['보안 연결(HTTPS)', '관리자 페이지', '회원가입·로그인', '공지·소식 관리', '갤러리', '문의 접수'],
-      results: [
-        '/images/cases/cases-kpsc/cases-kpsc-01.webp',
-        '/images/cases/cases-kpsc/cases-kpsc-02.webp',
-        '/images/cases/cases-kpsc/cases-kpsc-05.webp',
-        '/images/cases/cases-kpsc/cases-kpsc-09.webp',
-        '/images/cases/cases-kpsc/cases-kpsc-10.webp',
-      ],
-    },
-  },
-  // KPSC 웹블로그 — 위 KPSC 홈페이지 주소 아래(/blog)에 붙인 웹블로그. 웹블로그 칩에만 나온다 (업종은 상세에 industry 로)
-  {
-    slug: 'kpsc-blog',
-    name: 'KPSC 웹블로그',
-    category: '웹블로그',
-    industry: '기업/비즈니스',
-    plan: '웹블로그',
-    desc: '회사 소식과 나눔·파트너십 이야기를 전하는 웹블로그',
-    url: 'https://helplus.kr/blog',
-    images: [
-      '/images/cases/webblog/kpsc-01.webp',
-      '/images/cases/webblog/kpsc-02.webp',
-      '/images/cases/webblog/kpsc-03.webp',
-      '/images/cases/webblog/kpsc-04.webp',
-      '/images/cases/webblog/kpsc-05.webp',
-    ],
-    detail: {
-      summary: '리뉴얼한 홈페이지 주소 아래에 회사 이야기를 쌓는 웹블로그를 붙였습니다.',
-      duration: '1주',
-      poster: { from: '#0e2c63', to: '#2257e0', ink: '#f2f7ff', mark: 'KPSC BLOG' },
-      background:
-        '홈페이지 리뉴얼을 마친 KPSC에는 회사 소식과 나눔·사회공헌, 여행 사업, 파트너 이야기를 꾸준히 전할 곳이 필요했습니다.\n블로그를 다른 곳에 따로 두지 않고 홈페이지 주소(helplus.kr/blog) 아래에 붙여, 쓰는 글이 모두 회사 사이트에 쌓이게 했습니다.',
-      points: [
-        {
-          title: '홈페이지와 한 주소로',
-          body:
-            '웹블로그가 홈페이지 주소 아래에 있어 글이 회사 사이트의 자산으로 남습니다. 블로그 위쪽의 홈페이지 바로가기로 회사 소개와 바로 이어집니다.',
-        },
-        {
-          title: '이야기별로 나눠 보기',
-          body:
-            'KPSC 소식, 나눔·사회공헌, 여행 이야기, 파트너로 카테고리를 나누고 검색과 인기 검색어를 두었습니다. 관심 있는 이야기만 골라 읽을 수 있습니다.',
-        },
-        {
-          title: '검색과 AI가 읽기 좋은 글 틀',
-          body:
-            '글마다 핵심 요약과 목차가 들어가는 같은 틀로 올라갑니다. 담당자는 관리자 화면에서 미리보기를 보며 글을 쓰고 발행합니다.',
-        },
-      ],
-      features: ['홈페이지 주소 아래 /blog', '주제별 카테고리', '검색·인기 검색어', '핵심 요약·목차', '관리자 글쓰기·미리보기', '유입 관리(방문 통계)'],
-      results: [
-        '/images/cases/webblog/kpsc-01.webp',
-        '/images/cases/webblog/kpsc-02.webp',
-        '/images/cases/webblog/kpsc-03.webp',
-        '/images/cases/webblog/kpsc-05.webp',
-      ],
-    },
-  },
-  {
     slug: 'saedure',
     name: '새두레',
     category: '기업/비즈니스',
@@ -1081,15 +976,15 @@ export const portfolios: Portfolio[] = [
     images: ['/images/cases/samples/sample-insure-1.webp'],
     placeholder: true,
   },
-  // 웹블로그 칩을 네 장으로 맞추는 참고용 샘플 (2026-12-22) — 사진은 같은 모양으로 새로 그린 가짜 화면
+  // 기업/비즈니스 칩에 KPSC 를 내린 자리를 채우는 참고용 샘플 (2026-12-28) — 사진은 무료 스톡(Pexels 3184465)으로 그린 가짜 화면
   {
-    slug: 'sample-blog-1',
-    name: 'OO성형외과 웹블로그',
-    category: '웹블로그',
-    plan: '웹블로그',
-    desc: '수술 분야별로 전문의 글을 쌓는 성형외과 웹블로그',
+    slug: 'sample-biz-1',
+    name: 'OO파트너스',
+    category: '기업/비즈니스',
+    plan: '홈페이지',
+    desc: '사업 분야와 수행 실적을 보여 주는 B2B 컨설팅 홈페이지',
     url: '',
-    images: ['/images/cases/samples/sample-blog-1.webp'],
+    images: ['/images/cases/samples/sample-biz-1.webp'],
     placeholder: true,
   },
   {

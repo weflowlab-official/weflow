@@ -23,6 +23,9 @@ const nextConfig = {
     return [
       // 서비스 안내는 WEFLOW 혜택과 내용이 겹쳐 혜택 페이지로 합쳤다
       { source: '/service', destination: '/benefits', permanent: true },
+      // KPSC 사례를 내렸다 (2026-12-28) — 상세 주소로 들어오면 사례 목록으로
+      { source: '/cases/kpsc', destination: '/cases', permanent: true },
+      { source: '/cases/kpsc-blog', destination: '/cases', permanent: true },
     ]
   },
 

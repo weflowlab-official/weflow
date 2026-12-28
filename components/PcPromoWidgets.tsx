@@ -6,7 +6,6 @@ import { BadgeCheck, FileText, Plus, X, type LucideIcon } from 'lucide-react'
 // 우측 상단 신뢰 카드 — 대표 제작 사례.
 // 엠블럼 로고가 있으면 img, 없으면 업종을 나타내는 아이콘(Icon)을 쓴다.
 const TRUST_ROWS: { label: string; img?: string; Icon?: LucideIcon }[] = [
-  { label: 'KPSC', img: '/images/trust/emblem-kpsc.png' },
   { label: '새두레', img: '/images/trust/emblem-saedure.png' },
   { label: '타이어캠프', img: '/images/trust/emblem-tirecamp.png' },
   { label: '커튼장인 아뜰리에', img: '/images/trust/emblem-curtainjangin.png' },

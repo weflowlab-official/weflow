@@ -7,12 +7,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 // 제작 사례 탭(data/cases.ts)과 달리 여기는 골라서 넣는다.
 const SLIDES = [
   {
-    src: '/images/cases/cases-kpsc-01.webp',
-    alt: 'KPSC 미래 에너지 기업 홈페이지 제작 사례',
-    url: 'https://helplus.kr/',
-    blur: 'data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABwBACdASoYAAsAPrVMnkonJCKhsAgA4BaJbACdMoMljEnE5nI/h+OjDRiDAAD+743PnTLOoI6ZGasVek/kGRwaV/+X4fyhUfLFoPiYQ7HZ7Uj4dOHt41gFOrNsYMhYG/0cRQqJoUidzsaraI5AYeHZXG5joM7pUfkZhW8/UqGnKfR+MYHAJNUC3iKSbzw8tUAAAA==',
-  },
-  {
     src: '/images/cases/cases-saedure-01.webp',
     alt: '새두레 융복합 공연 문화기업 홈페이지 제작 사례',
     url: 'https://mazigut.com/',

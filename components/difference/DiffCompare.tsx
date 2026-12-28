@@ -46,8 +46,8 @@ export default function DiffCompare() {
       >
         {/* 아래 깔린 WEFLOW 화면 */}
         <Image
-          src="/images/cases/cases-kpsc/cases-kpsc-01.webp"
-          alt="WEFLOW가 제작한 KPSC 홈페이지 화면"
+          src="/images/cases/cases-pureun/cases-pureun-02.webp"
+          alt="WEFLOW가 제작한 안과 홈페이지 화면"
           fill
           sizes="(max-width: 768px) 100vw, 1000px"
           style={{ objectFit: "cover", objectPosition: "top" }}
@@ -100,7 +100,7 @@ export default function DiffCompare() {
         .dc-box {
           position: relative;
           width: 100%;
-          /* KPSC 캡처(1920×963)와 같은 비율 — 좌우가 안 잘린다. 템플릿 쪽은 위쪽만 보이면 충분하다 */
+          /* 사례 캡처(1920×949 안팎)와 비슷한 비율 — 좌우가 안 잘린다. 템플릿 쪽은 위쪽만 보이면 충분하다 */
           aspect-ratio: 2 / 1;
           border-radius: var(--radius-2xl);
           border: 1px solid var(--border);

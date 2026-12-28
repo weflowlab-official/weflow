@@ -707,7 +707,7 @@ export const articles: Article[] = [
     ],
     related: [CORPORATE_SLUG, GUIDE_INDEX_SLUG],
     views: 26,
-    thumbnail: { path: "public/images/cases/cases-kpsc/cases-kpsc-01.webp", alt: "WEFLOW가 리뉴얼한 기관 홈페이지 화면" },
+    thumbnail: { path: "public/images/cases/cases-saedure/cases-saedure-01.webp", alt: "WEFLOW가 만든 공연 문화기업 홈페이지 화면" },
     content: lx.doc([
       lx.p(
         "기업 홈페이지는 회사 소개, 연혁, 제품 목록으로 끝나는 경우가 많습니다. 그런데 새 거래처를 찾는 담당자는 우리 회사 이름을 모릅니다. 대신 <strong>필요한 제품과 조건</strong>으로 검색합니다.",
@@ -760,7 +760,7 @@ export const articles: Article[] = [
 
       lx.h2("CASE | WEFLOW가 만든 기업 홈페이지"),
       lx.p(
-        'WEFLOW는 보안 경고가 뜨던 오래된 홈페이지를 구성은 그대로 두고 기반만 새로 지은 리뉴얼, 공연 문화기업을 그림책처럼 넘겨 보게 만든 홈페이지를 작업했습니다. 웹블로그는 이런 홈페이지 안에 붙여 함께 운영할 수 있습니다. <a href="/cases/kpsc">KPSC 사례 보기</a> · <a href="/cases/saedure">새두레 사례 보기</a>',
+        'WEFLOW는 공연 문화기업을 그림책처럼 넘겨 보게 만든 홈페이지를 작업했습니다. 웹블로그는 이런 홈페이지 안에 붙여 함께 운영할 수 있습니다. <a href="/cases/saedure">새두레 사례 보기</a>',
       ),
     ]),
   },
@@ -843,7 +843,7 @@ export const articles: Article[] = [
 
       lx.h2("CASE | WEFLOW가 만든 기업 홈페이지"),
       lx.p(
-        'WEFLOW는 10년 전 기술로 만들어져 보안 경고가 뜨던 홈페이지를 구성은 그대로 두고 새로 지었고, 공연 문화기업의 이야기를 한 장씩 넘겨 보는 홈페이지로 만들었습니다. 웹블로그는 이런 회사 홈페이지 안에 붙여 함께 운영할 수 있습니다. <a href="/cases/kpsc">KPSC 사례 보기</a> · <a href="/cases/saedure">새두레 사례 보기</a>',
+        'WEFLOW는 공연 문화기업의 이야기를 한 장씩 넘겨 보는 홈페이지를 만들었습니다. 웹블로그는 이런 회사 홈페이지 안에 붙여 함께 운영할 수 있습니다. <a href="/cases/saedure">새두레 사례 보기</a>',
       ),
     ]),
   },

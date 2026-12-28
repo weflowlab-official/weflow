@@ -7,7 +7,7 @@ import Reveal from "@/components/Reveal";
 const ROW_A = [
   { src: "/images/cases/cases-ksmobility/cases-ksmobility-01.webp", alt: "특장맨 홈페이지 화면" },
   { src: "/images/cases/cases-atelier/cases-atelier-01.webp", alt: "커튼장인 홈페이지 화면" },
-  { src: "/images/cases/cases-kpsc/cases-kpsc-01.webp", alt: "KPSC 홈페이지 화면" },
+  { src: "/images/cases/cases-pureun/cases-pureun-01.webp", alt: "안과 홈페이지 화면" },
   { src: "/images/cases/cases-cambiocamp/cases-cambiocamp-01.webp", alt: "캠핑장 홈페이지 화면" },
 ];
 const ROW_B = [
