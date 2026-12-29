@@ -1,10 +1,11 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
-  ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, Eye, Heading2, Info, Pencil, Phone,
-  Pilcrow, Plus, RotateCcw, Search, Send, Trash2, X,
+  ArrowLeft, ArrowRight, BarChart3, Bold, Building2, CalendarClock, Check, CheckCircle2, ChevronDown, ChevronRight, Eye,
+  FileText, FolderTree, Heading2, ImageIcon, Info, Italic, LayoutDashboard, Link2, List, Lock, Pencil, Phone,
+  Pilcrow, Plus, Quote, RotateCcw, Search, Send, Stethoscope, Table, Trash2, X,
 } from 'lucide-react'
 
 /**
@@ -13,25 +14,33 @@ import {
  * 예시 글이 채워진 채로 시작하고, '발행'을 누르면 완성된 글 화면과 '함께 만들어진 것'(사이트맵·구조화 데이터·검색 미리보기)을 보여 준다.
  *
  * 서버에 아무것도 보내지 않는다 — 내용은 이 컴포넌트의 상태로만 있고 새로고침하면 예시 글로 돌아간다 (저장·업로드 없음).
- * 그래서 대표 이미지는 파일을 올리지 않고 준비된 색 셋 중에서 고른다. 본문은 안전하게 '소제목·문단' 블록으로만 다룬다 (HTML 을 받지 않는다).
+ * 그래서 대표 이미지는 파일을 올리지 않고 준비된 색 셋 중에서 고른다. 본문은 블록(소제목·문단·목록·인용·사진·표)으로만 다룬다 (HTML 을 받지 않는다).
+ * 본문 사진은 브라우저 안의 임시 주소(blob:)로만 보여 준다 — 서버로 보내지 않고 새로고침하면 사라진다.
+ * 굵게·기울임·링크는 문단 글에 **굵게** · *기울임* · [글](https://주소) 표시를 붙이고, 미리보기에서 그 표시만 읽어 꾸민다.
  * 예시 병원·의료진은 지어낸 이름이고, 글 내용은 특정 치료를 권하지 않는 일반 안내 수준으로만 적었다.
  */
 
 const TEL = '010-2971-7280'
 const CONTACT = '/clinic-blog#contact-form'
 
-type Block = { id: number; type: 'h2' | 'p'; text: string }
+type BlockType = 'h2' | 'p' | 'ul' | 'quote' | 'img' | 'table'
+type Block = { id: number; type: BlockType; text: string; src?: string; rows?: string[][] }
+const BLOCK_MAX = 16
 type Faq = { id: number; q: string; a: string }
+type Source = { id: number; label: string; href: string }
 type Draft = {
   title: string
   category: string
   author: string
   thumb: string
+  thumbSrc?: string // 썸네일 사진 — 브라우저 안의 임시 주소(blob:), 서버로 보내지 않는다
   summary: string
   points: { id: number; text: string }[]
   blocks: Block[]
   faq: Faq[]
+  sources: Source[]
   tags: string[]
+  related: string[]
 }
 
 const CATEGORIES = ['백내장', '녹내장', '망막', '시력교정', '안구건조증']
@@ -56,25 +65,59 @@ const INITIAL: Draft = {
     { id: 2, text: '수술 뒤에는 병원이 안내한 안약 사용과 생활 수칙을 지키는 것이 중요합니다.' },
   ],
   blocks: [
-    { id: 1, type: 'p', text: '"겨울에 수술하면 회복이 더딘가요?" 진료실에서 자주 듣는 질문입니다. 결론부터 말씀드리면, 백내장 수술은 계절과 관계없이 받을 수 있습니다.' },
+    { id: 1, type: 'p', text: '"겨울에 수술하면 회복이 더딘가요?" 진료실에서 자주 듣는 질문입니다. 결론부터 말씀드리면, **백내장 수술은 계절과 관계없이 받을 수 있습니다.**' },
     { id: 2, type: 'h2', text: '수술 시기는 무엇으로 정하나요?' },
     { id: 3, type: 'p', text: '글씨가 뿌옇게 보이거나 야간 운전이 불편해지는 등, 시력 저하로 일상에 불편이 생겼는지가 기준입니다. 정확한 시기는 검사 결과를 보고 의료진과 상담해 정합니다.' },
     { id: 4, type: 'h2', text: '수술 뒤에는 무엇을 조심해야 하나요?' },
-    { id: 5, type: 'p', text: '계절과 상관없이, 병원에서 안내한 안약 사용법과 생활 수칙을 지키는 것이 가장 중요합니다. 눈을 비비지 않고, 정해진 날짜에 경과를 확인합니다.' },
+    { id: 5, type: 'p', text: '계절과 상관없이, 병원에서 안내한 안약 사용법과 생활 수칙을 지키는 것이 가장 중요합니다.' },
+    { id: 6, type: 'ul', text: '눈을 비비지 않습니다\n안내받은 안약을 정해진 대로 넣습니다\n정해진 날짜에 경과를 확인합니다' },
+    { id: 7, type: 'h2', text: '상담 때는 무엇을 확인하나요?' },
+    { id: 8, type: 'table', text: '', rows: [
+      ['확인하는 것', '내용'],
+      ['시력', '지금 시력과 일상에서 불편한 정도'],
+      ['눈 상태', '수술 방법을 정하는 데 필요한 검사'],
+      ['일정', '양쪽 눈 수술 간격과 경과 확인 날짜'],
+    ] },
   ],
   faq: [
     { id: 1, q: '수술 뒤 세안은 언제부터 할 수 있나요?', a: '한동안 눈에 물이 들어가지 않게 주의해야 합니다. 정확한 시점은 수술 상태에 따라 다르므로 수술받은 병원의 안내를 따르세요.' },
     { id: 2, q: '양쪽 눈을 같은 날 수술하나요?', a: '보통은 한쪽씩 간격을 두고 진행합니다. 눈 상태에 따라 달라질 수 있어 상담에서 일정을 정합니다.' },
   ],
+  sources: [
+    { id: 1, label: '질병관리청 국가건강정보포털 · 백내장', href: 'https://health.kdca.go.kr' },
+  ],
   tags: ['백내장', '백내장 수술 시기', '백내장 수술 후 관리'],
+  related: ['백내장 수술 전 검사, 무엇을 하나요?'],
 }
+
+// '함께 읽으면 좋은 글' 후보 — 실제 관리자에서는 이미 올린 글 목록에서 고른다. 체험판은 지어낸 예시 글
+const RELATED_POOL = [
+  '백내장 수술 전 검사, 무엇을 하나요?',
+  '노안과 백내장, 어떻게 다른가요?',
+  '인공수정체는 어떻게 고르나요?',
+  '안구건조증, 겨울에 더 심해지는 이유',
+]
+
+// 왼쪽 메뉴 — 실제 웹블로그 관리자의 메뉴 이름 그대로. 체험판에서는 '글'만 열린다
+const NAV = [
+  { group: '콘텐츠', items: [
+    { key: 'dashboard', label: '대시보드', Icon: LayoutDashboard },
+    { key: 'posts', label: '글', Icon: FileText },
+    { key: 'categories', label: '카테고리', Icon: FolderTree },
+    { key: 'doctors', label: '의료진', Icon: Stethoscope },
+    { key: 'clinic', label: '병원 정보', Icon: Building2 },
+  ] },
+  { group: '운영', items: [
+    { key: 'traffic', label: '유입 관리', Icon: BarChart3 },
+  ] },
+] as const
 
 const TABS = [
   { key: 'category', label: '카테고리' },
   { key: 'summary', label: '요약' },
   { key: 'content', label: '본문' },
-  { key: 'faq', label: 'FAQ' },
-  { key: 'tags', label: '태그' },
+  { key: 'faq', label: 'FAQ·출처' },
+  { key: 'tags', label: '태그·관련 글' },
 ] as const
 type TabKey = (typeof TABS)[number]['key']
 
@@ -82,6 +125,58 @@ const TODAY = (() => {
   const d = new Date()
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
 })()
+
+/** 문단 속 **굵게** · *기울임* · [글](https://주소) 표시를 읽어 꾸민다. 링크는 http(s) 주소만 받는다 */
+const INLINE = /\*\*\*([^*\n]+)\*\*\*|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g
+function inline(t: string): ReactNode[] {
+  const out: ReactNode[] = []
+  let last = 0
+  for (const m of t.matchAll(INLINE)) {
+    const at = m.index ?? 0
+    if (at > last) out.push(t.slice(last, at))
+    if (m[1]) out.push(<strong key={at}><em>{m[1]}</em></strong>)
+    else if (m[2]) out.push(<strong key={at}>{m[2]}</strong>)
+    else if (m[3]) out.push(<em key={at}>{m[3]}</em>)
+    else out.push(<a key={at} href={m[5]} target="_blank" rel="noopener noreferrer nofollow">{m[4]}</a>)
+    last = at + m[0].length
+  }
+  if (last < t.length) out.push(t.slice(last))
+  return out
+}
+
+function BodyBlock({ b }: { b: Block }) {
+  switch (b.type) {
+    case 'h2': return b.text.trim() ? <h2>{b.text}</h2> : null
+    case 'p': return b.text.trim() ? <p>{inline(b.text)}</p> : null
+    case 'quote': return b.text.trim() ? <blockquote>{inline(b.text)}</blockquote> : null
+    case 'ul': {
+      const items = b.text.split('\n').filter(x => x.trim())
+      return items.length ? <ul>{items.map((x, i) => <li key={i}>{inline(x)}</li>)}</ul> : null
+    }
+    case 'img':
+      return b.src ? (
+        <figure>
+          {/* 브라우저 안의 임시 사진(blob:)이라 next/image 를 쓰지 않는다 */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={b.src} alt={b.text || '본문 사진'} />
+          {b.text.trim() && <figcaption>{b.text}</figcaption>}
+        </figure>
+      ) : null
+    case 'table': {
+      const rows = b.rows ?? []
+      if (!rows.some(r => r.some(c => c.trim()))) return null
+      const [head, ...body] = rows
+      return (
+        <div className="dm-art-table">
+          <table>
+            <thead><tr>{head.map((c, i) => <th key={i}>{c}</th>)}</tr></thead>
+            <tbody>{body.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{inline(c)}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      )
+    }
+  }
+}
 
 /** 완성된 글 화면 — 편집 중 미리보기와 발행 뒤 화면이 같이 쓴다 */
 function Article({ d }: { d: Draft }) {
@@ -92,12 +187,17 @@ function Article({ d }: { d: Draft }) {
       <p className="dm-art-cat">{d.category}</p>
       <h1>{d.title || '제목을 입력해 주세요'}</h1>
       <p className="dm-art-meta">{d.author} · {TODAY}</p>
-      {/* 대표 이미지 — 제목이 들어간 색 카드 */}
+      {/* 대표 이미지 — 사진을 올렸으면 사진, 아니면 제목이 들어간 색 카드 */}
+      {d.thumb === 'photo' && d.thumbSrc ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="dm-art-photo" src={d.thumbSrc} alt={d.title || '썸네일'} />
+      ) : (
       <div className="dm-art-thumb" style={{ background: thumb.bg, color: thumb.ink }}>
         <span>{d.category}</span>
         <strong>{d.title || '제목'}</strong>
         <em>우리안과 웹블로그 · 예시</em>
       </div>
+      )}
       {(d.summary || d.points.length > 0) && (
         <div className="dm-art-sum">
           <b>핵심 요약</b>
@@ -108,7 +208,7 @@ function Article({ d }: { d: Draft }) {
         </div>
       )}
       <div className="dm-art-body">
-        {d.blocks.filter(b => b.text.trim()).map(b => (b.type === 'h2' ? <h2 key={b.id}>{b.text}</h2> : <p key={b.id}>{b.text}</p>))}
+        {d.blocks.map(b => <BodyBlock key={b.id} b={b} />)}
       </div>
       {d.faq.some(f => f.q.trim()) && (
         <div className="dm-art-faq">
@@ -123,8 +223,20 @@ function Article({ d }: { d: Draft }) {
           ))}
         </div>
       )}
+      {d.sources.some(x => x.label.trim()) && (
+        <div className="dm-art-src">
+          <b>참고한 공신력 있는 자료</b>
+          <ul>{d.sources.filter(x => x.label.trim()).map(x => <li key={x.id}>{x.label}</li>)}</ul>
+        </div>
+      )}
       {d.tags.length > 0 && (
         <p className="dm-art-tags">{d.tags.map(t => <span key={t}>#{t}</span>)}</p>
+      )}
+      {d.related.length > 0 && (
+        <div className="dm-art-rel">
+          <h2>함께 읽으면 좋은 글</h2>
+          {d.related.map(r => <p key={r}>{r} <ChevronRight size={16} /></p>)}
+        </div>
       )}
     </article>
   )
@@ -136,10 +248,131 @@ export default function DemoClient() {
   const [view, setView] = useState<'edit' | 'preview' | 'done'>('edit') // preview 는 좁은 화면에서만 쓴다
   const [tagInput, setTagInput] = useState('')
   const [titleErr, setTitleErr] = useState(false)
+  const [slugEdit, setSlugEdit] = useState<string | null>(null) // null 이면 제목에서 자동으로 만든다
+  const [publishAt, setPublishAt] = useState('') // 비우면 즉시 발행, 미래 시각이면 예약 발행
+  const [toast, setToast] = useState('')
+  const [savedAt, setSavedAt] = useState<number | null>(null)
   const nextId = useRef(100)
   const id = () => nextId.current++
 
+  // 체험판에서 열리지 않는 메뉴·도구를 누르면 짧게 안내한다
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(''), 2400)
+    return () => clearTimeout(t)
+  }, [toast])
+  const locked = () => setToast('체험판에서는 글쓰기만 가능해요')
+
+  // '자동 저장' 표시 — 실제 관리자는 3초마다 저장한다. 체험판은 저장하지 않고 표시만 흉내 낸다
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setTimeout(() => setSavedAt(Date.now()), 3000)
+    return () => clearTimeout(t)
+  }, [d])
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 10000)
+    return () => clearInterval(t)
+  }, [])
+
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD(v => ({ ...v, [key]: value }))
+  const patchBlock = (bid: number, patch: Partial<Block>) => setD(v => ({ ...v, blocks: v.blocks.map(x => (x.id === bid ? { ...x, ...patch } : x)) }))
+  const removeBlock = (b: Block) => {
+    if (b.src) URL.revokeObjectURL(b.src)
+    set('blocks', d.blocks.filter(x => x.id !== b.id))
+  }
+  const addBlock = (b: Omit<Block, 'id'>) => {
+    if (d.blocks.length >= BLOCK_MAX) { setToast(`본문 블록은 체험판에서 ${BLOCK_MAX}개까지예요`); return }
+    set('blocks', [...d.blocks, { id: id(), ...b }])
+  }
+
+  // ── 도구막대 — 마지막으로 누른 문단·인용·목록 칸의 고른 글자를 꾸민다 ──
+  const active = useRef<{ id: number; el: HTMLTextAreaElement } | null>(null)
+  const [linkFor, setLinkFor] = useState<{ id: number; el: HTMLTextAreaElement; s: number; e: number } | null>(null)
+  const [linkUrl, setLinkUrl] = useState('')
+  const fileRef = useRef<HTMLInputElement>(null)
+  const thumbRef = useRef<HTMLInputElement>(null)
+  const onPickThumb = (f: File | undefined) => {
+    if (!f) return
+    if (!f.type.startsWith('image/')) { setToast('사진 파일만 넣을 수 있어요'); return }
+    if (f.size > 15 * 1024 * 1024) { setToast('15MB 이하 사진만 넣을 수 있어요'); return }
+    if (d.thumbSrc) URL.revokeObjectURL(d.thumbSrc)
+    setD(v => ({ ...v, thumb: 'photo', thumbSrc: URL.createObjectURL(f) }))
+  }
+  const pickSelection = () => {
+    const a = active.current
+    if (!a || !a.el.isConnected) { setToast('문단 칸에서 꾸밀 글자를 먼저 골라 주세요'); return null }
+    const s = a.el.selectionStart, e = a.el.selectionEnd
+    if (s === e) { setToast('꾸밀 글자를 드래그해서 골라 주세요'); return null }
+    return { ...a, s, e }
+  }
+  const replaceSel = (bid: number, el: HTMLTextAreaElement, s: number, e: number, next: string, selFrom: number, selTo: number) => {
+    const v = el.value
+    patchBlock(bid, { text: v.slice(0, s) + next + v.slice(e) })
+    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(selFrom, selTo) })
+  }
+  // 굵게(**)·기울임(*)은 누를 때마다 켜고 끈다. 고른 글자 바깥이나 안쪽 끝에 이미 표시가 있으면 지운다.
+  // 별 개수로 구분한다 — 2개 이상이면 굵게, 홀수(1·3)면 기울임 (***글*** 은 굵게+기울임)
+  const has = (n: number, m: number) => (m === 2 ? n >= 2 : n % 2 === 1)
+  const stars = (t: string, fromEnd: boolean) => {
+    let n = 0
+    while (n < 3 && t[fromEnd ? t.length - 1 - n : n] === '*') n++
+    return n
+  }
+  const wrapSel = (mark: string) => {
+    const a = pickSelection()
+    if (!a) return
+    const m = mark.length
+    const v = a.el.value
+    const sel = v.slice(a.s, a.e)
+    // 1) 바깥에 표시: **[글]**
+    if (has(stars(v.slice(0, a.s), true), m) && has(stars(v.slice(a.e), false), m)) {
+      replaceSel(a.id, a.el, a.s - m, a.e + m, sel, a.s - m, a.e - m)
+      return
+    }
+    // 2) 표시까지 같이 고름: [**글**]
+    if (sel.length > m * 2 && has(stars(sel, false), m) && has(stars(sel, true), m)) {
+      const ls = stars(sel, false), rs = stars(sel, true)
+      // 표시는 글자에 붙은 쪽부터 지운다 (***글*** 에서 굵게를 끄면 *글* 이 남는다)
+      const inner = sel.slice(0, ls - m) + sel.slice(ls, sel.length - rs) + sel.slice(sel.length - rs + m)
+      replaceSel(a.id, a.el, a.s, a.e, inner, a.s, a.s + inner.length)
+      return
+    }
+    replaceSel(a.id, a.el, a.s, a.e, mark + sel + mark, a.s + m, a.e + m)
+  }
+  const startLink = () => {
+    const a = pickSelection()
+    if (!a) return
+    setLinkFor(a)
+    setLinkUrl('https://')
+  }
+  const applyLink = () => {
+    if (!linkFor) return
+    let url = linkUrl.trim()
+    if (url && !/^https?:\/\//.test(url)) url = `https://${url}`
+    if (!/^https?:\/\/[^\s)]+\.[^\s)]+$/.test(url)) { setToast('링크 주소를 확인해 주세요'); return }
+    const { id: bid, el, s, e } = linkFor
+    const sel = el.value.slice(s, e)
+    const next = `[${sel}](${url})`
+    replaceSel(bid, el, s, e, next, s, s + next.length)
+    setLinkFor(null)
+  }
+  const onPickImage = (f: File | undefined) => {
+    if (!f) return
+    if (!f.type.startsWith('image/')) { setToast('사진 파일만 넣을 수 있어요'); return }
+    if (f.size > 15 * 1024 * 1024) { setToast('15MB 이하 사진만 넣을 수 있어요'); return }
+    addBlock({ type: 'img', text: '', src: URL.createObjectURL(f) })
+  }
+  const textField = (b: Block, placeholder: string, rows = 3) => (
+    <textarea
+      value={b.text}
+      aria-label={placeholder}
+      placeholder={placeholder}
+      rows={rows}
+      maxLength={800}
+      onFocus={e => { active.current = { id: b.id, el: e.currentTarget } }}
+      onChange={e => patchBlock(b.id, { text: e.target.value })}
+    />
+  )
 
   const publish = () => {
     if (!d.title.trim()) {
@@ -156,8 +389,12 @@ export default function DemoClient() {
     window.scrollTo({ top: 0 })
   }
   const reset = () => {
+    d.blocks.forEach(b => b.src && URL.revokeObjectURL(b.src))
+    if (d.thumbSrc) URL.revokeObjectURL(d.thumbSrc)
     setD(INITIAL)
     setTab('category')
+    setSlugEdit(null)
+    setPublishAt('')
     setTitleErr(false)
     backToEdit()
   }
@@ -167,7 +404,13 @@ export default function DemoClient() {
     setTagInput('')
   }
 
-  const slug = d.title.trim().replace(/[?!.,'"]/g, '').replace(/\s+/g, '-').slice(0, 40) || '글-주소'
+  const autoSlug = d.title.trim().replace(/[?!.,'"]/g, '').replace(/\s+/g, '-').slice(0, 40) || '글-주소'
+  const slug = slugEdit ?? autoSlug
+  const scheduled = !!publishAt && new Date(publishAt).getTime() > now
+  const scheduledLabel = scheduled
+    ? new Date(publishAt).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : ''
+  const savedLabel = savedAt == null ? '' : now - savedAt < 15000 ? '방금' : `${Math.max(1, Math.round((now - savedAt) / 60000))}분 전`
 
   return (
     <div className={`dm dm--${view}`}>
@@ -181,7 +424,7 @@ export default function DemoClient() {
           <div className="dm-top-actions">
             {/* 체험판은 저장하지 않는다 — '저장됨'이라고 쓰면 위 안내와 어긋나니, 실제 관리자의 동작으로만 말한다 */}
             <span className="dm-saved"><Check size={14} strokeWidth={3} /> 실제 관리자페이지는 쓰는 동안 자동 저장</span>
-            <button type="button" className="dm-publish" onClick={publish}><Send size={16} /> 발행</button>
+            <button type="button" className="dm-publish" onClick={publish}>{scheduled ? <CalendarClock size={16} /> : <Send size={16} />} {scheduled ? '예약 발행' : '발행'}</button>
           </div>
         ) : (
           <a href={CONTACT} className="dm-publish">우리 병원에도 도입하기 <ArrowRight size={16} /></a>
@@ -195,6 +438,29 @@ export default function DemoClient() {
       )}
 
       {view !== 'done' ? (
+        <div className="dm-shell">
+        {/* ── 왼쪽 메뉴 — 실제 관리자와 같은 메뉴. 체험판에서는 '글'만 열린다 (넓은 화면에서만 보인다) ── */}
+        <nav className="dm-side" aria-label="관리자 메뉴">
+          {NAV.map(g => (
+            <div key={g.group}>
+              <p>{g.group}</p>
+              {g.items.map(({ key, label, Icon }) => (
+                key === 'posts' ? (
+                  <span key={key} className="is-on"><Icon size={17} /> {label}</span>
+                ) : (
+                  <button key={key} type="button" onClick={locked}><Icon size={17} /> {label} <Lock size={12} className="dm-side-lock" /></button>
+                )
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="dm-main">
+        {/* ── 위치 · 상태 줄 ── */}
+        <div className="dm-crumb">
+          <span>글</span> <ChevronRight size={14} /> <b>새 글</b>
+          <em className={scheduled ? 'is-sched' : undefined}>{scheduled ? '예약 대기' : '임시저장'}</em>
+          {savedLabel && <small><Check size={13} strokeWidth={3} /> 자동 저장됨 · {savedLabel}</small>}
+        </div>
         <div className="dm-work">
           {/* ── 왼쪽: 글쓰기 ── */}
           <section className="dm-editor" aria-label="글쓰기">
@@ -236,13 +502,24 @@ export default function DemoClient() {
                 </div>
                 <span className="dm-label">썸네일 이미지 (목록 카드·공유 미리보기)</span>
                 <div className="dm-thumbs">
+                  <button type="button" className={d.thumb === 'photo' ? 'is-on' : undefined} onClick={() => (d.thumbSrc ? set('thumb', 'photo') : thumbRef.current?.click())} aria-pressed={d.thumb === 'photo'}>
+                    {d.thumbSrc
+                      // eslint-disable-next-line @next/next/no-img-element
+                      ? <img src={d.thumbSrc} alt="" />
+                      : <i className="dm-thumb-up"><ImageIcon size={20} /></i>}
+                    {d.thumbSrc ? '내 사진' : '사진 올리기'}
+                  </button>
                   {THUMBS.map(t => (
                     <button key={t.key} type="button" className={d.thumb === t.key ? 'is-on' : undefined} onClick={() => set('thumb', t.key)} aria-pressed={d.thumb === t.key}>
                       <i style={{ background: t.bg }} /> {t.name}
                     </button>
                   ))}
+                  <input ref={thumbRef} type="file" accept="image/*" hidden onChange={e => { onPickThumb(e.target.files?.[0]); e.target.value = '' }} />
                 </div>
-                <p className="dm-help dm-help--sm">체험판에서는 색만 고릅니다. 실제 관리자에서는 사진을 올리면 알맞은 크기로 자동 변환됩니다.</p>
+                {d.thumbSrc && (
+                  <button type="button" className="dm-set-reset dm-thumb-change" onClick={() => thumbRef.current?.click()}><ImageIcon size={13} /> 다른 사진으로 바꾸기</button>
+                )}
+                <p className="dm-help dm-help--sm">체험판 사진은 서버에 올리지 않고 이 화면에서만 보여요. 실제 관리자에서는 올린 사진이 알맞은 크기로 자동 변환됩니다.</p>
               </div>
             )}
 
@@ -267,21 +544,93 @@ export default function DemoClient() {
             {tab === 'content' && (
               <div className="dm-panel">
                 <p className="dm-help">소제목과 문단을 차례로 채웁니다. 소제목은 환자가 묻는 질문처럼 쓰면 검색과 AI가 읽기 좋습니다.</p>
+                {/* 도구막대 — 굵게·기울임·링크는 문단에서 고른 글자에, 목록·인용·사진·표는 새 블록으로 붙는다 */}
+                <div className="dm-tools-wrap">
+                  <div className="dm-tools" role="toolbar" aria-label="본문 도구">
+                    <button type="button" title="굵게" aria-label="굵게" onMouseDown={e => e.preventDefault()} onClick={() => wrapSel('**')}><Bold size={16} /></button>
+                    <button type="button" title="기울임" aria-label="기울임" onMouseDown={e => e.preventDefault()} onClick={() => wrapSel('*')}><Italic size={16} /></button>
+                    <button type="button" title="링크" aria-label="링크" onMouseDown={e => e.preventDefault()} onClick={startLink}><Link2 size={16} /></button>
+                    <i aria-hidden />
+                    <button type="button" title="목록" aria-label="목록 추가" onClick={() => addBlock({ type: 'ul', text: '' })}><List size={16} /></button>
+                    <button type="button" title="인용" aria-label="인용 추가" onClick={() => addBlock({ type: 'quote', text: '' })}><Quote size={16} /></button>
+                    <button type="button" title="사진" aria-label="사진 추가" onClick={() => fileRef.current?.click()}><ImageIcon size={16} /></button>
+                    <button type="button" title="표" aria-label="표 추가" onClick={() => addBlock({ type: 'table', text: '', rows: [['항목', '내용'], ['', ''], ['', '']] })}><Table size={16} /></button>
+                    <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => { onPickImage(e.target.files?.[0]); e.target.value = '' }} />
+                  </div>
+                  {linkFor && (
+                    <div className="dm-link-pop">
+                      <input
+                        autoFocus
+                        value={linkUrl}
+                        aria-label="링크 주소"
+                        onChange={e => setLinkUrl(e.target.value)}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); applyLink() }
+                          if (e.key === 'Escape') setLinkFor(null)
+                        }}
+                      />
+                      <button type="button" className="is-fill" onClick={applyLink}>넣기</button>
+                      <button type="button" onClick={() => setLinkFor(null)}>취소</button>
+                    </div>
+                  )}
+                </div>
                 {d.blocks.map(b => (
                   <div key={b.id} className={`dm-block dm-block--${b.type}`}>
-                    <span className="dm-block-tag">{b.type === 'h2' ? <><Heading2 size={14} /> 소제목</> : <><Pilcrow size={14} /> 문단</>}</span>
-                    {b.type === 'h2' ? (
-                      <input value={b.text} aria-label="소제목" onChange={e => set('blocks', d.blocks.map(x => (x.id === b.id ? { ...x, text: e.target.value } : x)))} placeholder="소제목" maxLength={60} />
-                    ) : (
-                      <textarea value={b.text} aria-label="문단" onChange={e => set('blocks', d.blocks.map(x => (x.id === b.id ? { ...x, text: e.target.value } : x)))} rows={3} placeholder="내용을 입력하세요" maxLength={600} />
+                    <span className="dm-block-tag">
+                      {b.type === 'h2' && <><Heading2 size={14} /> 소제목</>}
+                      {b.type === 'p' && <><Pilcrow size={14} /> 문단</>}
+                      {b.type === 'ul' && <><List size={14} /> 목록 <small>한 줄에 하나씩</small></>}
+                      {b.type === 'quote' && <><Quote size={14} /> 인용</>}
+                      {b.type === 'img' && <><ImageIcon size={14} /> 사진 <small>체험판에서는 서버에 올리지 않고 이 화면에서만 보여요</small></>}
+                      {b.type === 'table' && <><Table size={14} /> 표 <small>첫 줄은 제목 줄</small></>}
+                    </span>
+                    {b.type === 'h2' && (
+                      <input value={b.text} aria-label="소제목" onChange={e => patchBlock(b.id, { text: e.target.value })} placeholder="소제목" maxLength={60} />
                     )}
-                    <button type="button" aria-label="블록 삭제" onClick={() => set('blocks', d.blocks.filter(x => x.id !== b.id))}><Trash2 size={16} /></button>
+                    {b.type === 'p' && textField(b, '내용을 입력하세요')}
+                    {b.type === 'quote' && textField(b, '인용할 말', 2)}
+                    {b.type === 'ul' && textField(b, '목록 항목을 한 줄에 하나씩', 3)}
+                    {b.type === 'img' && (
+                      <div className="dm-img">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {b.src && <img src={b.src} alt="" />}
+                        <input value={b.text} aria-label="사진 설명" placeholder="사진 설명 (검색·AI가 읽는 설명)" onChange={e => patchBlock(b.id, { text: e.target.value })} maxLength={80} />
+                      </div>
+                    )}
+                    {b.type === 'table' && (() => {
+                      const rows = b.rows ?? [['', '']]
+                      const cols = rows[0]?.length ?? 2
+                      const setRows = (r: string[][]) => patchBlock(b.id, { rows: r })
+                      return (
+                        <div className="dm-tbl">
+                          <div className="dm-tbl-grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+                            {rows.map((r, i) => r.map((c, j) => (
+                              <input
+                                key={`${i}-${j}`}
+                                className={i === 0 ? 'is-head' : undefined}
+                                value={c}
+                                aria-label={`${i + 1}행 ${j + 1}열`}
+                                maxLength={60}
+                                onChange={e => setRows(rows.map((rr, ii) => (ii === i ? rr.map((cc, jj) => (jj === j ? e.target.value : cc)) : rr)))}
+                              />
+                            )))}
+                          </div>
+                          <div className="dm-tbl-ctl">
+                            <button type="button" disabled={rows.length >= 8} onClick={() => setRows([...rows, Array(cols).fill('')])}><Plus size={13} /> 줄</button>
+                            <button type="button" disabled={rows.length <= 2} onClick={() => setRows(rows.slice(0, -1))}>줄 빼기</button>
+                            <button type="button" disabled={cols >= 4} onClick={() => setRows(rows.map(r => [...r, '']))}><Plus size={13} /> 칸</button>
+                            <button type="button" disabled={cols <= 2} onClick={() => setRows(rows.map(r => r.slice(0, -1)))}>칸 빼기</button>
+                          </div>
+                        </div>
+                      )
+                    })()}
+                    <button type="button" aria-label="블록 삭제" onClick={() => removeBlock(b)}><Trash2 size={16} /></button>
                   </div>
                 ))}
-                {d.blocks.length < 12 && (
+                {d.blocks.length < BLOCK_MAX && (
                   <div className="dm-add-row">
-                    <button type="button" className="dm-add" onClick={() => set('blocks', [...d.blocks, { id: id(), type: 'h2', text: '' }])}><Plus size={16} /> 소제목</button>
-                    <button type="button" className="dm-add" onClick={() => set('blocks', [...d.blocks, { id: id(), type: 'p', text: '' }])}><Plus size={16} /> 문단</button>
+                    <button type="button" className="dm-add" onClick={() => addBlock({ type: 'h2', text: '' })}><Plus size={16} /> 소제목</button>
+                    <button type="button" className="dm-add" onClick={() => addBlock({ type: 'p', text: '' })}><Plus size={16} /> 문단</button>
                   </div>
                 )}
               </div>
@@ -302,6 +651,17 @@ export default function DemoClient() {
                 ))}
                 {d.faq.length < 6 && (
                   <button type="button" className="dm-add" onClick={() => set('faq', [...d.faq, { id: id(), q: '', a: '' }])}><Plus size={16} /> 질문 추가</button>
+                )}
+                <span className="dm-label dm-label--gap">참고한 공신력 있는 자료 <small>글 끝 출처 목록 · 의료 정보의 신뢰를 보여 줍니다</small></span>
+                {d.sources.map((x, i) => (
+                  <div key={x.id} className="dm-src">
+                    <input value={x.label} aria-label={`자료명 ${i + 1}`} placeholder="자료명 (기관명)" onChange={e => set('sources', d.sources.map(y => (y.id === x.id ? { ...y, label: e.target.value } : y)))} maxLength={60} />
+                    <input value={x.href} aria-label={`링크 ${i + 1}`} placeholder="https://" onChange={e => set('sources', d.sources.map(y => (y.id === x.id ? { ...y, href: e.target.value } : y)))} maxLength={120} />
+                    <button type="button" aria-label="자료 삭제" onClick={() => set('sources', d.sources.filter(y => y.id !== x.id))}><Trash2 size={16} /></button>
+                  </div>
+                ))}
+                {d.sources.length < 4 && (
+                  <button type="button" className="dm-add" onClick={() => set('sources', [...d.sources, { id: id(), label: '', href: '' }])}><Plus size={16} /> 자료 추가</button>
                 )}
               </div>
             )}
@@ -331,10 +691,51 @@ export default function DemoClient() {
                   />
                   <button type="button" className="dm-line-add" onClick={addTag}>추가</button>
                 </div>
+                <span className="dm-label dm-label--gap">함께 읽으면 좋은 글 <small>글 끝에 이어서 보여 줄 글 · 최대 3개</small></span>
+                <div className="dm-rel">
+                  {RELATED_POOL.map(r => {
+                    const on = d.related.includes(r)
+                    return (
+                      <button
+                        key={r}
+                        type="button"
+                        className={on ? 'is-on' : undefined}
+                        aria-pressed={on}
+                        onClick={() => set('related', on ? d.related.filter(x => x !== r) : d.related.length < 3 ? [...d.related, r] : d.related)}
+                      >
+                        <i>{on && <Check size={13} strokeWidth={3} />}</i> {r}
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
             )}
 
             <p className="dm-auto"><CheckCircle2 size={16} /> 사이트맵 · 구조화 데이터 · 검색 미리보기는 발행할 때 자동으로 만들어집니다.</p>
+          </section>
+
+          {/* ── 오른쪽 위: 글 설정 — 실제 관리자의 발행일(예약 가능) · URL 경로 칸 ── */}
+          <section className="dm-settings" aria-label="글 설정">
+            <p className="dm-settings-head">글 설정</p>
+            <div className="dm-set-row">
+              <span>상태</span>
+              <b className={scheduled ? 'is-sched' : undefined}>{scheduled ? `예약 · ${scheduledLabel}` : '임시저장 (아직 공개 전)'}</b>
+            </div>
+            <label className="dm-set-row" htmlFor="dm-when">
+              <span>발행일 <small>예약 가능</small></span>
+              <input id="dm-when" type="datetime-local" value={publishAt} onChange={e => setPublishAt(e.target.value)} />
+            </label>
+            <p className="dm-set-help">비워 두면 발행 버튼을 누르는 즉시 올라가고, 앞으로의 날짜를 고르면 그 시각에 자동으로 올라갑니다.</p>
+            <label className="dm-set-row" htmlFor="dm-slug">
+              <span>URL 경로</span>
+              <div className="dm-set-slug">
+                <em>/blog/</em>
+                <input id="dm-slug" value={slug} onChange={e => setSlugEdit(e.target.value.replace(/\s+/g, '-').slice(0, 60))} />
+              </div>
+            </label>
+            {slugEdit != null && (
+              <button type="button" className="dm-set-reset" onClick={() => setSlugEdit(null)}><RotateCcw size={13} /> 제목에서 다시 만들기</button>
+            )}
           </section>
 
           {/* ── 오른쪽: 미리보기 (좁은 화면에서는 아래 바의 '미리보기'로 전환) ── */}
@@ -343,12 +744,15 @@ export default function DemoClient() {
             <div className="dm-preview-body"><Article d={d} /></div>
           </aside>
         </div>
+        </div>
+        </div>
       ) : (
         /* ── 발행 뒤: 함께 만들어진 것 + 완성된 글 + 상담 ── */
         <div className="dm-done">
           <div className="dm-done-head">
             <span className="dm-done-icon"><Check size={26} strokeWidth={3} /></span>
-            <h1>방금 쓴 글, 이렇게 올라갑니다</h1>
+            <h1>{scheduled ? '예약 완료, 이렇게 올라갑니다' : '방금 쓴 글, 이렇게 올라갑니다'}</h1>
+            {scheduled && <p className="dm-done-sched"><CalendarClock size={15} /> {scheduledLabel}에 자동으로 공개됩니다</p>}
             <p>실제 웹블로그라면 이 순간, <br className="cb-mo" />아래 세 가지가 글과 함께 자동으로 만들어집니다.</p>
             <ul className="dm-made">
               <li><Check size={15} strokeWidth={3} /> 사이트맵에 새 글 추가</li>
@@ -397,6 +801,8 @@ export default function DemoClient() {
         </div>
       )}
 
+      {toast && <p className="dm-toast" role="status"><Lock size={14} /> {toast}</p>}
+
       <style>{`
         .dm { min-height: 100vh; background: #f4f5f7; }
         .dm-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; padding: 0 clamp(14px, 3vw, 28px); background: #fff; border-bottom: 1px solid var(--cb-line); }
@@ -416,8 +822,83 @@ export default function DemoClient() {
         .dm-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 9px 16px; background: #fff8e6; color: #8a6116; font-size: .86rem; font-weight: 600; text-align: center; word-break: keep-all; }
         .dm-note svg { flex: none; }
 
-        .dm-work { display: grid; gap: 20px; max-width: 1360px; margin: 0 auto; padding: 20px clamp(12px, 3vw, 28px) 110px; align-items: start; }
-        @media (min-width: 1024px) { .dm-work { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-bottom: 60px; } }
+        /* 왼쪽 메뉴 + 본 화면 — 메뉴는 넓은 화면(1280px~)에서만 */
+        .dm-shell { display: block; }
+        .dm-side { display: none; }
+        @media (min-width: 1280px) {
+          .dm-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
+          .dm-side { display: grid; gap: 18px; position: sticky; top: 60px; height: calc(100vh - 60px); padding: 22px 14px; border-right: 1px solid var(--cb-line); background: #fff; overflow-y: auto; }
+        }
+        .dm-side p { margin: 0 0 6px; padding: 0 10px; font-size: .74rem; font-weight: 800; letter-spacing: .04em; color: var(--cb-muted); }
+        .dm-side span, .dm-side button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: .93rem; font-weight: 600; color: var(--cb-sub); text-align: left; cursor: pointer; }
+        .dm-side button:hover { background: var(--cb-soft); color: var(--cb-text); }
+        .dm-side span.is-on { background: #e8f0fc; color: var(--cb-accent); font-weight: 800; cursor: default; }
+        .dm-side-lock { margin-left: auto; color: #b8bfc9; }
+        .dm-main { min-width: 0; }
+        .dm-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 1360px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 28px) 0; color: var(--cb-muted); font-size: .9rem; font-weight: 600; }
+        .dm-crumb b { color: var(--cb-text); font-weight: 800; }
+        .dm-crumb em { margin-left: 6px; padding: 3px 10px; border-radius: 999px; background: #eef0f3; color: var(--cb-sub); font-style: normal; font-size: .78rem; font-weight: 800; }
+        .dm-crumb em.is-sched { background: #fff4dc; color: #9a6a12; }
+        .dm-crumb small { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-size: .82rem; font-weight: 600; }
+        .dm-crumb small svg { color: #16a34a; }
+
+        .dm-work { display: grid; gap: 20px; max-width: 1360px; margin: 0 auto; padding: 14px clamp(12px, 3vw, 28px) 110px; align-items: start; }
+        @media (min-width: 1024px) {
+          .dm-work { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: 'editor preview' 'settings preview'; padding-bottom: 60px; }
+          .dm-editor { grid-area: editor; }
+          .dm-settings { grid-area: settings; }
+          .dm-preview { grid-area: preview; }
+        }
+
+        .dm-settings { display: grid; gap: 12px; min-width: 0; padding: 18px 20px; border: 1px solid var(--cb-line); border-radius: 16px; background: #fff; }
+        .dm-settings-head { margin: 0; font-size: .95rem; font-weight: 800; color: var(--cb-text); }
+        .dm-set-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 10px; margin: 0; }
+        .dm-set-row > span { font-size: .88rem; font-weight: 700; color: var(--cb-sub); }
+        .dm-set-row > span small { display: block; font-size: .74rem; font-weight: 600; color: var(--cb-muted); }
+        .dm-set-row > b { font-size: .9rem; font-weight: 700; color: var(--cb-text); }
+        .dm-set-row > b.is-sched { color: #9a6a12; }
+        .dm-set-row input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid #dfe3e8; border-radius: 10px; background: #fff; font: inherit; font-size: .92rem; color: var(--cb-text); }
+        .dm-set-row input:focus { outline: 0; border-color: var(--cb-accent); box-shadow: 0 0 0 3px rgba(31,99,214,.14); }
+        .dm-set-slug { display: flex; align-items: center; min-width: 0; border: 1px solid #dfe3e8; border-radius: 10px; overflow: hidden; }
+        .dm-set-slug em { flex: none; padding: 0 2px 0 12px; font-style: normal; font-size: .88rem; color: var(--cb-muted); }
+        .dm-set-row .dm-set-slug input { border: 0; border-radius: 0; padding-left: 2px; }
+        .dm-set-row .dm-set-slug input:focus { box-shadow: none; }
+        .dm-set-slug:focus-within { border-color: var(--cb-accent); box-shadow: 0 0 0 3px rgba(31,99,214,.14); }
+        .dm-set-help { margin: -4px 0 0 106px; color: var(--cb-muted); font-size: .8rem; line-height: 1.55; word-break: keep-all; }
+        @media (max-width: 480px) { .dm-set-row { grid-template-columns: 1fr; gap: 6px; } .dm-set-help { margin-left: 0; } }
+        .dm-set-reset { justify-self: end; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; font: inherit; font-size: .8rem; font-weight: 600; color: var(--cb-muted); cursor: pointer; }
+        .dm-set-reset:hover { color: var(--cb-accent); }
+
+        .dm-tools-wrap { position: sticky; top: 68px; z-index: 5; display: grid; gap: 6px; }
+        .dm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px; border: 1px solid var(--cb-line); border-radius: 10px; background: #f7f8fa; }
+        .dm-tools > i { width: 1px; height: 18px; margin: 0 4px; background: #d5d9df; }
+        .dm-link-pop { display: flex; gap: 6px; padding: 8px; border: 1px solid var(--cb-line); border-radius: 10px; background: #fff; box-shadow: 0 8px 20px rgba(17,20,24,.08); }
+        .dm-editor .dm-link-pop input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; font-size: .92rem; }
+        .dm-link-pop button { flex: none; padding: 0 14px; border: 1px solid #dfe3e8; border-radius: 10px; background: #fff; font: inherit; font-size: .88rem; font-weight: 700; color: var(--cb-sub); cursor: pointer; }
+        .dm-link-pop button.is-fill { border-color: var(--cb-accent); background: var(--cb-accent); color: #fff; }
+        .dm-block-tag small { margin-left: 4px; font-weight: 500; }
+        .dm-block--quote textarea { border-left: 3px solid var(--cb-accent); }
+        .dm-img { display: grid; gap: 8px; }
+        .dm-img img { display: block; width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; border: 1px solid var(--cb-line); }
+        .dm-tbl { display: grid; gap: 8px; min-width: 0; }
+        .dm-tbl-grid { display: grid; gap: 4px; }
+        .dm-editor .dm-tbl-grid input { padding: 9px 10px; font-size: .9rem; border-radius: 8px; }
+        .dm-editor .dm-tbl-grid input.is-head { background: var(--cb-soft); font-weight: 700; }
+        .dm-tbl-ctl { display: flex; flex-wrap: wrap; gap: 6px; }
+        .dm-tbl-ctl button { display: inline-flex; align-items: center; gap: 3px; padding: 6px 10px; border: 1px solid #dfe3e8; border-radius: 8px; background: #fff; font: inherit; font-size: .8rem; font-weight: 700; color: var(--cb-sub); cursor: pointer; }
+        .dm-tbl-ctl button:disabled { opacity: .4; cursor: default; }
+        .dm-tools button { display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: none; color: var(--cb-sub); cursor: pointer; }
+        .dm-tools button:hover { background: #fff; color: var(--cb-text); }
+        .dm-label--gap { margin-top: 14px !important; }
+        .dm-src { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; }
+        .dm-src > button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #dfe3e8; border-radius: 10px; background: #fff; color: var(--cb-muted); cursor: pointer; }
+        .dm-src > button:hover { color: #d64545; border-color: #f0b4b4; }
+        @media (max-width: 560px) { .dm-src { grid-template-columns: minmax(0, 1fr) 44px; } .dm-src input:nth-child(2) { grid-column: 1; } .dm-src > button { grid-row: 1 / 3; grid-column: 2; } }
+        .dm-rel { display: grid; gap: 6px; }
+        .dm-rel button { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid #dfe3e8; border-radius: 10px; background: #fff; font: inherit; font-size: .93rem; font-weight: 600; color: var(--cb-sub); text-align: left; cursor: pointer; word-break: keep-all; }
+        .dm-rel button i { flex: none; display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border: 1.5px solid #cdd3db; border-radius: 6px; color: #fff; }
+        .dm-rel button.is-on { border-color: var(--cb-accent); color: var(--cb-text); }
+        .dm-rel button.is-on i { border-color: var(--cb-accent); background: var(--cb-accent); }
 
         .dm-editor, .dm-preview { min-width: 0; border: 1px solid var(--cb-line); border-radius: 16px; background: #fff; }
         .dm-editor { padding: 22px 18px; }
@@ -443,7 +924,12 @@ export default function DemoClient() {
         .dm-help--sm { padding: 0; background: none; color: var(--cb-muted); font-size: .84rem; }
         .dm-row { display: grid; gap: 12px; }
         @media (min-width: 560px) { .dm-row { grid-template-columns: 1fr 1fr; } }
-        .dm-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .dm-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        @media (max-width: 480px) { .dm-thumbs { grid-template-columns: repeat(2, 1fr); } }
+        .dm-thumbs button img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; }
+        .dm-thumbs button i.dm-thumb-up { display: flex; align-items: center; justify-content: center; border: 1.5px dashed #cdd3db; background: var(--cb-soft); color: var(--cb-muted); }
+        .dm-thumb-change { justify-self: start; margin-top: -4px; }
+        .dm-art-photo { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 22px 0 0; object-fit: cover; border-radius: 14px; }
         .dm-thumbs button { display: grid; gap: 8px; padding: 8px 8px 10px; border: 1.5px solid #dfe3e8; border-radius: 12px; background: #fff; font: inherit; font-size: .88rem; font-weight: 700; color: var(--cb-sub); cursor: pointer; }
         .dm-thumbs button i { display: block; aspect-ratio: 16 / 10; border-radius: 8px; }
         .dm-thumbs button.is-on { border-color: var(--cb-accent); color: var(--cb-accent); box-shadow: 0 0 0 3px rgba(31,99,214,.14); }
@@ -471,13 +957,15 @@ export default function DemoClient() {
         .dm-auto svg { flex: none; margin-top: 3px; }
 
         .dm-preview { overflow: hidden; }
-        @media (min-width: 1024px) { .dm-preview { position: sticky; top: 80px; max-height: calc(100vh - 100px); display: flex; flex-direction: column; } .dm-preview-body { overflow-y: auto; } }
+        /* 넓은 화면 — 미리보기는 왼쪽(편집칸 + 글 설정) 높이에 맞춰 늘어나고, 넘치는 글은 안에서 스크롤한다.
+           contain: size 로 미리보기 내용이 줄 높이를 키우지 않게 하고, 늘이기(stretch)로 왼쪽 높이를 채운다 */
+        @media (min-width: 1024px) { .dm-preview { align-self: stretch; contain: size; min-height: 640px; display: flex; flex-direction: column; } .dm-preview-body { flex: 1 1 0; min-height: 0; overflow-y: auto; } }
         .dm-preview-bar { display: flex; align-items: center; gap: 6px; margin: 0; padding: 11px 16px; border-bottom: 1px solid var(--cb-line); background: var(--cb-soft); color: var(--cb-sub); font-size: .85rem; font-weight: 700; }
         .dm-preview-bar span { margin-left: auto; min-width: 0; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--cb-line); color: var(--cb-muted); font-size: .78rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         /* 좁은 화면 — 편집과 미리보기 중 하나만 보인다 */
         @media (max-width: 1023px) {
           .dm--edit .dm-preview { display: none; }
-          .dm--preview .dm-editor { display: none; }
+          .dm--preview .dm-editor, .dm--preview .dm-settings, .dm--preview .dm-crumb { display: none; }
         }
 
         .dm-art { padding: 26px 20px 30px; }
@@ -499,6 +987,21 @@ export default function DemoClient() {
         .dm-art-sum li::before { content: ''; position: absolute; left: 3px; top: .68em; width: 5px; height: 5px; border-radius: 50%; background: var(--cb-accent); }
         .dm-art-body h2, .dm-art-faq h2 { margin: 32px 0 10px; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; word-break: keep-all; }
         .dm-art-body p { margin: 14px 0 0; color: #2b313a; font-size: 1.02rem; line-height: 1.85; word-break: keep-all; white-space: pre-line; }
+        .dm-art-body a { color: var(--cb-accent); text-decoration: underline; text-underline-offset: 3px; }
+        .dm-art-body strong { font-weight: 800; color: var(--cb-text); }
+        .dm-art-body ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; color: #2b313a; font-size: 1.02rem; line-height: 1.75; }
+        .dm-art-body li { position: relative; padding-left: 18px; word-break: keep-all; }
+        .dm-art-body li::before { content: ''; position: absolute; left: 4px; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--cb-accent); }
+        .dm-art-body blockquote { margin: 18px 0 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--cb-accent); color: var(--cb-sub); font-size: 1.02rem; line-height: 1.8; word-break: keep-all; white-space: pre-line; }
+        .dm-art-body figure { margin: 20px 0 0; }
+        .dm-art-body figure img { display: block; width: 100%; height: auto; border-radius: 12px; }
+        .dm-art-body figcaption { margin-top: 8px; color: var(--cb-muted); font-size: .86rem; text-align: center; }
+        .dm-art-table { margin: 18px 0 0; overflow-x: auto; border: 1px solid var(--cb-line); border-radius: 12px; }
+        .dm-art-table table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+        .dm-art-table th, .dm-art-table td { padding: 11px 14px; border-bottom: 1px solid var(--cb-line); text-align: left; line-height: 1.6; word-break: keep-all; }
+        .dm-art-table th { background: var(--cb-soft); font-weight: 800; color: var(--cb-text); }
+        .dm-art-table tr:last-child td { border-bottom: 0; }
+        .dm-art-table td:first-child { font-weight: 700; white-space: nowrap; }
         .dm-art-faq > div { border-bottom: 1px solid var(--cb-line); }
         .dm-art-faq button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 15px 2px; border: 0; background: none; font: inherit; font-size: 1rem; font-weight: 700; color: var(--cb-text); text-align: left; cursor: pointer; word-break: keep-all; }
         .dm-art-faq button svg { flex: none; color: var(--cb-muted); transition: transform .2s; }
@@ -506,6 +1009,15 @@ export default function DemoClient() {
         .dm-art-faq div p { margin: 0; padding: 0 2px 16px; color: var(--cb-sub); line-height: 1.75; word-break: keep-all; }
         .dm-art-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 26px 0 0; }
         .dm-art-tags span { padding: 6px 12px; border-radius: 999px; background: var(--cb-soft); color: var(--cb-sub); font-size: .88rem; font-weight: 600; }
+        .dm-art-src { margin: 26px 0 0; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--cb-line); }
+        .dm-art-src b { display: block; margin-bottom: 6px; font-size: .86rem; font-weight: 800; color: var(--cb-sub); }
+        .dm-art-src ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; color: var(--cb-sub); font-size: .9rem; line-height: 1.6; }
+        .dm-art-src li { position: relative; padding-left: 14px; }
+        .dm-art-src li::before { content: ''; position: absolute; left: 2px; top: .7em; width: 4px; height: 4px; border-radius: 50%; background: var(--cb-muted); }
+        .dm-art-rel { margin-top: 26px; }
+        .dm-art-rel h2 { margin: 0 0 4px; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+        .dm-art-rel p { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 13px 2px; border-bottom: 1px solid var(--cb-line); font-weight: 700; word-break: keep-all; }
+        .dm-art-rel p svg { flex: none; color: var(--cb-muted); }
 
         .dm-done { max-width: 820px; margin: 0 auto; padding: 36px clamp(12px, 3vw, 28px) 80px; display: grid; gap: 18px; }
         .dm-done-head { text-align: center; padding: 14px 0 6px; }
@@ -513,6 +1025,7 @@ export default function DemoClient() {
         @keyframes dmPop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
         .dm-done-head h1 { margin: 16px 0 8px; font-size: min(1.8rem, 6.4vw); font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
         .dm-done-head p { margin: 0; color: var(--cb-sub); line-height: 1.7; word-break: keep-all; }
+        .dm-done-head .dm-done-sched { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 6px 14px; border-radius: 999px; background: #fff4dc; color: #9a6a12; font-size: .9rem; font-weight: 700; }
         /* 칩 셋 — 모두 가장 긴 칩의 폭에 맞춘다 (폭을 내용만큼만 잡은 격자의 1fr 칸은 서로 같아진다). 넓은 화면은 한 줄에 셋 */
         .dm-made { list-style: none; margin: 18px auto 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: fit-content; max-width: 100%; }
         .dm-made li { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 999px; background: #eefbf3; color: #166534; font-size: .92rem; font-weight: 700; white-space: nowrap; }
@@ -550,6 +1063,8 @@ export default function DemoClient() {
         @media (max-width: 1023px) { .dm-bar { display: grid; grid-template-columns: 1fr 1fr; } }
         .dm-bar button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 52px; border: 1.5px solid #d5d9df; border-radius: 14px; background: #fff; font: inherit; font-size: 1rem; font-weight: 700; color: var(--cb-text); cursor: pointer; }
         .dm-bar button.is-fill { border-color: var(--cb-accent); background: var(--cb-accent); color: #fff; }
+        .dm-toast { position: fixed; left: 50%; bottom: 28px; z-index: 40; display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 12px 18px; border-radius: 999px; background: rgba(17,20,24,.88); color: #fff; font-size: .9rem; font-weight: 600; transform: translateX(-50%); white-space: nowrap; box-shadow: 0 8px 24px rgba(17,20,24,.2); }
+        @media (max-width: 1023px) { .dm-toast { bottom: 92px; } }
         @media (prefers-reduced-motion: reduce) { .dm-done-icon { animation: none; } }
       `}</style>
     </div>
