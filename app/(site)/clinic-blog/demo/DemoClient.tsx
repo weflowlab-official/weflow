@@ -797,7 +797,7 @@ export default function DemoClient() {
           ) : (
             <button type="button" onClick={backToEdit}><Pencil size={17} /> 계속 쓰기</button>
           )}
-          <button type="button" className="is-fill" onClick={publish}><Send size={17} /> 발행하기</button>
+          <button type="button" className="is-fill" onClick={publish}>{scheduled ? <CalendarClock size={17} /> : <Send size={17} />} {scheduled ? '예약 발행' : '발행하기'}</button>
         </div>
       )}
 
@@ -865,6 +865,9 @@ export default function DemoClient() {
         .dm-set-row .dm-set-slug input:focus { box-shadow: none; }
         .dm-set-slug:focus-within { border-color: var(--cb-accent); box-shadow: 0 0 0 3px rgba(31,99,214,.14); }
         .dm-set-help { margin: -4px 0 0 106px; color: var(--cb-muted); font-size: .8rem; line-height: 1.55; word-break: keep-all; }
+        /* 아이폰 사파리는 날짜 칸을 자체 모양으로 그려 폭을 채우지 않는다 — 기본 모양을 끄고 폭을 채운다 */
+        .dm-set-row input[type='datetime-local'] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; text-align: left; line-height: 42px; }
+        .dm-set-row input[type='datetime-local']::-webkit-date-and-time-value { text-align: left; }
         @media (max-width: 480px) { .dm-set-row { grid-template-columns: 1fr; gap: 6px; } .dm-set-help { margin-left: 0; } }
         .dm-set-reset { justify-self: end; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; font: inherit; font-size: .8rem; font-weight: 600; color: var(--cb-muted); cursor: pointer; }
         .dm-set-reset:hover { color: var(--cb-accent); }
