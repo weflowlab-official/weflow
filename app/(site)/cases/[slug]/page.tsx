@@ -24,12 +24,14 @@ export async function generateMetadata({
   const { slug } = await params
   const p = detailed.find(x => x.slug === slug)
   if (!p) return {}
+  // 검색 결과 설명 — 한 줄 요약만으로는 어떤 업종의 무슨 사이트인지 안 드러나서, 업종·플랜·주요 기능을 붙인다 (사례 데이터에서 자동으로 만든다)
+  const description = `${industryOf(p)} ${p.plan} 제작 사례. ${p.detail!.summary} 주요 기능: ${p.detail!.features.slice(0, 4).join(', ')}.`
   return {
     title: `${p.name} ${p.plan} 제작 사례 · WEFLOW`,
-    description: p.detail!.summary,
+    description,
     openGraph: {
       title: `${p.name} ${p.plan} 제작 사례`,
-      description: p.detail!.summary,
+      description,
       // 사례 스크린샷 대신 /cases 목록과 같은 og 그림을 쓴다.
       // 스크린샷은 세로로 긴 페이지 전체 캡처라 1200×630 으로 잘리면 윗부분만 남는다.
       images: [{ url: '/images/og/cases.jpg', width: 1200, height: 630 }],
@@ -64,10 +66,22 @@ export default async function CaseDetailPage({
   const n = p.images.length
   const midStart = Math.floor(n / 2)
 
+  // 경로 구조화 데이터 — 검색 결과에 주소 대신 '홈 > 제작 사례 > 업체' 경로가 보일 수 있게 한다
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://weflowlab.kr/' },
+      { '@type': 'ListItem', position: 2, name: '제작 사례', item: 'https://weflowlab.kr/cases' },
+      { '@type': 'ListItem', position: 3, name: `${p.name} ${p.plan} 제작 사례` },
+    ],
+  }
+
   return (
     // 메인과 같은 흰 바탕 — .theme-light 가 색 변수를 밝은 값으로 바꾼다 (styles/globals.css).
     // 맨 위 포스터만 사례의 브랜드 색을 그대로 쓴다
     <div className="theme-light" style={{ background: 'var(--section-a)' }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       {/* ── 1. 개요 — 사례 브랜드 색을 깐 포스터형 첫 화면 ──
              스크린샷만 놓으면 밋밋해서, 배경·워터마크·글자를 브랜드 색으로 합성해
              프로젝트마다 다른 "포스터"가 되게 한다. */}
@@ -257,6 +271,19 @@ export default async function CaseDetailPage({
                   </figure>
                 ))}
               </div>
+            </Reveal>
+          )}
+
+          {/* ── 제작기 글 — 같은 사례를 만든 과정을 웹블로그에 길게 풀어 둔 글로 잇는다 ── */}
+          {p.story && (
+            <Reveal variant="fade" className="case-block">
+              <Link href={p.story} className="case-story">
+                <span>
+                  <span className="case-story__label">제작기</span>
+                  <span className="case-story__title">{p.name} 홈페이지, 어떻게 만들었는지 자세히 보기</span>
+                </span>
+                <ArrowUpRight size={20} aria-hidden="true" />
+              </Link>
             </Reveal>
           )}
 
@@ -487,6 +514,17 @@ export default async function CaseDetailPage({
         }
 
         .case-block { margin-bottom: clamp(2.5rem, 5vw, 3.5rem); }
+
+        /* 제작기 글로 가는 카드 */
+        .case-story {
+          display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+          padding: 1.1rem 1.3rem; border: 1px solid var(--border); border-radius: 14px;
+          background: var(--section-b, #fff); color: var(--text); text-decoration: none;
+          transition: border-color .2s, transform .2s;
+        }
+        .case-story:hover { border-color: var(--accent, #2563eb); transform: translateY(-2px); }
+        .case-story__label { display: block; font-size: .8rem; font-weight: 700; color: var(--accent, #2563eb); margin-bottom: .25rem; }
+        .case-story__title { display: block; font-weight: 600; }
 
         /* 블록이 화면에 들어오면 내부 요소가 --i 순서대로 하나씩 등장한다.
            개별 관찰 대신 이 방식을 쓰면 스크롤이 아무리 빨라도 순서가 지켜진다. */

@@ -89,6 +89,11 @@ export interface Portfolio {
   detail?: CaseDetail
   /** 참고용 샘플 카드 — 실제 사례가 아니라서 누를 수 없다 */
   placeholder?: boolean
+  /**
+   * 이 사례의 제작기 글(웹블로그) 주소 — 상세 페이지 아래에 '제작 과정 자세히 보기' 로 건다.
+   * 제작기 글에도 이 사례 페이지 링크가 있어서 둘이 서로 이어진다 (검색엔진이 두 페이지를 묶어 읽는다)
+   */
+  story?: string
 }
 
 /**
@@ -191,6 +196,7 @@ export const portfolios: Portfolio[] = [
   },
   {
     slug: 'atelier',
+    story: '/blog/life-service/curtain-blind-homepage-making-story',
     name: '커튼장인',
     category: '인테리어',
     plan: '랜딩형 홈페이지',
@@ -255,6 +261,7 @@ export const portfolios: Portfolio[] = [
   },
   {
     slug: 'unitec',
+    story: '/blog/business/cctv-installation-homepage-making-story',
     name: '유니텍CCTV',
     category: '기업/비즈니스',
     plan: '홈페이지',
@@ -326,6 +333,7 @@ export const portfolios: Portfolio[] = [
   },
   {
     slug: 'tirecamp',
+    story: '/blog/car-leisure/tire-shop-homepage-making-story',
     name: '타이어캠프',
     category: '차량/타이어',
     plan: '홈페이지',
