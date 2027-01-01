@@ -1,12 +1,13 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { RiKakaoTalkFill } from 'react-icons/ri'
+import { FaThreads } from 'react-icons/fa6'
 import { OFFICIAL_CHANNELS } from '@/data/common'
 
 // 외부 채널 주소 — data/common.ts 의 공용 상수를 쓴다.
 // 예전에는 여기서 따로 적어 두었는데, 같은 주소를 사업자 구조화 데이터(sameAs)도 써야 해서
 // 한곳으로 모았다. 두 군데 적어 두면 채널이 바뀔 때 한쪽만 고치고 지나가게 된다.
-const { kakao: KAKAO_URL, blog: BLOG_URL, instagram: INSTAGRAM_URL, youtube: YOUTUBE_URL } =
+const { kakao: KAKAO_URL, blog: BLOG_URL, instagram: INSTAGRAM_URL, threads: THREADS_URL, youtube: YOUTUBE_URL } =
   OFFICIAL_CHANNELS
 
 /*
@@ -59,6 +60,7 @@ const InstagramIcon = () => (
     <rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
   </svg>
 )
+const ThreadsIcon = () => <FaThreads size={14} />
 const NaverIcon = () => (
   <svg width="14" height="14" viewBox="-3.5 -3.5 31 31" fill="currentColor">
     <path d="M16.273 12.845 7.376 0H0v24h7.727V11.155L16.624 24H24V0h-7.727z"/>
@@ -76,6 +78,7 @@ const CONTACT_LINKS = [
   { label: '이메일 문의',       href: 'mailto:contact@weflowlab.kr',    Icon: MailIcon,     external: false, color: '#5b9bff' },
   { label: '카카오 채널 문의',  href: KAKAO_URL,                         Icon: KakaoIcon,    external: true,  color: '#FEE500' },
   { label: '인스타 문의',       href: INSTAGRAM_URL,                     Icon: InstagramIcon, external: true, color: '#E4405F' },
+  { label: '스레드',            href: THREADS_URL,                       Icon: ThreadsIcon,  external: true,  color: '#000000' },
   { label: '블로그',            href: BLOG_URL,                          Icon: NaverIcon,    external: true,  color: '#03C75A' },
   { label: '유튜브',            href: YOUTUBE_URL,                       Icon: YoutubeIcon,  external: true,  color: '#FF0000' },
 ]

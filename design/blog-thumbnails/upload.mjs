@@ -42,7 +42,8 @@ async function api(method, url, body, isForm = false) {
 async function upload(file, alt) {
   const webp = await sharp(path.join(DIR, 'out', file)).resize(1600).webp({ quality: 88 }).toBuffer()
   const form = new FormData()
-  form.append('file', new Blob([webp], { type: 'image/webp' }), file.replace(/\.png$/, '.webp'))
+  // 파일 이름 끝에 올린 시각을 붙인다 — 지운 미디어와 이름이 같아지면 저장소(Blob)가 그 주소에 캐시된 옛 그림을 1년 동안 계속 보내 준다 (2026-12-29 타이어캠프 썸네일)
+  form.append('file', new Blob([webp], { type: 'image/webp' }), file.replace(/\.png$/, `-${Date.now().toString(36)}.webp`))
   form.append('_payload', JSON.stringify({ alt }))
   const { doc } = await api('POST', '/media', form, true)
   console.log(`  올림 ${file} → media ${doc.id}`)
@@ -70,8 +71,8 @@ async function uploadOnce(file, alt) {
   const targets = posts.filter(p => !only.length || only.includes(p.slug))
   for (const p of targets) if (!fs.existsSync(path.join(DIR, 'out', `${p.slug}-1.png`))) throw new Error(`out/${p.slug}-1.png 가 없습니다`)
 
-  const c2 = DRY ? 'common-2' : await uploadOnce('common-2.png', '웹블로그가 필요한 이유 — SEO 검색 노출 · AI 답변 인용 · 최신 기술과 보안 · 바로 상담 연결')
-  const c3 = DRY ? 'common-3' : await uploadOnce('common-3.png', 'WEFLOW 웹블로그 상담 안내 — Tel. 010-2971-7280')
+  const c2 = DRY ? 'common-2' : await uploadOnce('common-2.png', '홈페이지 · 웹블로그 제작 — GEO · AI 검색 · SEO 검색 노출 · 최신 기술과 보안 · 바로 상담 연결')
+  const c3 = DRY ? 'common-3' : await uploadOnce('common-3.png', 'WEFLOW 홈페이지 · 웹블로그 상담 안내 — Tel. 010-2971-7280')
 
   for (const p of targets) {
     const found = DRY ? { docs: [{ id: '?' }] } : await api('GET', `/posts?where[slug][equals]=${encodeURIComponent(p.slug)}&depth=0&limit=1`)

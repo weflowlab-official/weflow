@@ -21,6 +21,7 @@ export const clinic: ClinicInfo = {
     { label: "카카오톡 채널", href: OFFICIAL_CHANNELS.kakao },
     { label: "네이버 블로그", href: OFFICIAL_CHANNELS.blog },
     { label: "인스타그램", href: OFFICIAL_CHANNELS.instagram },
+    { label: "스레드", href: OFFICIAL_CHANNELS.threads },
     { label: "유튜브", href: OFFICIAL_CHANNELS.youtube },
   ],
   legalLinks: [{ label: "개인정보처리방침", href: "/privacy" }],

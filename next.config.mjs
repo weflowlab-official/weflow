@@ -26,6 +26,17 @@ const nextConfig = {
       // KPSC 사례를 내렸다 (2026-12-28) — 상세 주소로 들어오면 사례 목록으로
       { source: '/cases/kpsc', destination: '/cases', permanent: true },
       { source: '/cases/kpsc-blog', destination: '/cases', permanent: true },
+      // /index 도 메인과 같은 화면이 열려서 검색엔진이 주소 두 개로 볼 수 있다 — 메인으로 보낸다
+      { source: '/index', destination: '/', permanent: true },
+    ]
+  },
+
+  // 웹블로그 사이트맵 — 주소가 sitemap.xml 로 끝나는 라우트는 Next 가 특수 파일로 따로 다뤄서
+  // 글을 올려도 다음 배포 때까지 바뀌지 않았다 (2026-12-28 이후 새 글 5편 누락, 2027-01-01 확인).
+  // 실제 라우트는 blog/posts-sitemap 에 두고, 검색엔진에 등록된 주소는 그대로 쓰도록 연결만 한다
+  async rewrites() {
+    return [
+      { source: '/blog/sitemap.xml', destination: '/blog/posts-sitemap' },
     ]
   },
 

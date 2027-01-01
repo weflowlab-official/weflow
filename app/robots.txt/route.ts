@@ -37,7 +37,7 @@ const DAUM_VERIFY = '#DaumWebMasterTool:5a619c74d75f9029300ad0a1ce6351836a463816
 
 const rules = ['Allow: /', ...DISALLOW.map(p => `Disallow: ${p}`)]
 
-// 전체 공개 · 관리자와 API만 차단. 웹블로그 글 목록 사이트맵은 따로 만든다 (app/(blog)/blog/sitemap.ts)
+// 전체 공개 · 관리자와 API만 차단. 웹블로그 글 목록 사이트맵은 따로 만든다 (app/(blog)/blog/posts-sitemap/route.ts, 주소는 /blog/sitemap.xml)
 const BODY = [
   'User-Agent: *',
   ...rules,

@@ -8,6 +8,8 @@ import { lx } from "./lexical";
 import type { LexicalState } from "./lexical";
 import { subIndustryArticles } from "./subIndustryArticles"; // 세부업종 글 18편 (치과 글과 같은 뼈대)
 import { clinicGuideArticles } from "./clinicGuideArticles"; // 병의원 원장님 고민 글
+import { caseStoryArticles } from "./caseStoryArticles"; // 홈페이지 제작기 (실제 사례)
+import { businessGuideArticles } from "./businessGuideArticles"; // 업종 공통 홈페이지 고민
 
 export type Article = {
   slug: string;
@@ -1525,4 +1527,9 @@ export const articles: Article[] = [
 
   // ─────────────────────────── 병의원 원장님 고민 글 (lib/clinicGuideArticles.ts) ───────────────────────────
   ...clinicGuideArticles,
+
+  // ─────────────────────────── 홈페이지 제작기 (lib/caseStoryArticles.ts) ───────────────────────────
+  ...caseStoryArticles,
+  // ─────────────────────────── 업종 공통 홈페이지 고민 (lib/businessGuideArticles.ts) ───────────────────────────
+  ...businessGuideArticles,
 ];

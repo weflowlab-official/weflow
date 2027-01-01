@@ -35,16 +35,17 @@ const page = (photo, body, extraCss = '') => `<!doctype html><html><head><meta c
 </style></head><body><div class="card"><div class="bg"></div><div class="in">${body}</div></div>
 <script>
   // 큰 제목 — 줄마다 기본 크기에서 1720px 안에 들어갈 때까지 줄인다
-  function fit() { document.querySelectorAll('.title span').forEach(el => { let fs = +el.dataset.fs || 140; el.style.fontSize = fs + 'px'; while (el.scrollWidth > 1720 && fs > 90) { fs -= 4; el.style.fontSize = fs + 'px' } }) }
+  function fit() { document.querySelectorAll('.title span').forEach(el => { let fs = +el.dataset.fs || 140; el.style.fontSize = fs + 'px'; while (el.scrollWidth > 1720 && fs > 90) { fs -= 4; el.style.fontSize = fs + 'px' } }) ; const t3 = document.getElementById('t3'); if (t3) { let fs = 126; t3.style.fontSize = fs + 'px'; while (t3.scrollWidth > 1760 && fs > 90) { fs -= 4; t3.style.fontSize = fs + 'px' } } }
   fit()
 </script></body></html>`
 
 // ② 핵심 4가지 — 모든 글이 같은 카드 한 장. 김이태안과 장비 카드처럼 원 안에 사진(photos/point-1~4.png) 네 개를 가로로
 const POINTS = [
-  ['SEO 검색 노출', '손님이 검색하는 말로'],
-  ['AI 답변 인용', 'AI가 우리 글을 출처로'],
-  ['최신 기술 · 보안', 'PHP 없이 Next.js로'],
-  ['바로 상담 연결', '읽던 글에서 바로 문의'],
+  // [제목, 설명, 원 안 사진 번호] — 사진은 내용을 따라간다 (GEO 를 앞으로 옮기며 사진도 같이 옮겼다)
+  ['GEO · AI 검색', 'AI가 우리 글을 출처로', 2],
+  ['SEO 검색 노출', '손님이 검색하는 말로', 1],
+  ['최신 기술 · 보안', 'PHP 없이 Next.js로', 3],
+  ['바로 상담 연결', '읽던 글에서 바로 문의', 4],
 ]
 const PILLS = ['#a9c6f2', '#86aeee', '#5f92e3', '#3d74d1'] // 01 → 04 로 갈수록 진하게 (시안의 초록 단계처럼)
 const pointPhoto = n => {
@@ -62,17 +63,17 @@ function card2(photo) {
       l.style.top = (tb + (gap - h) / 2) + 'px'
     }
   </script>`
-  const cells = POINTS.map(([t, d], i) => `
+  const cells = POINTS.map(([t, d, n], i) => `
     <div class="pt">
-      <span class="ph" style="background-image:url(${pointPhoto(i + 1)})"></span>
+      <span class="ph" style="background-image:url(${pointPhoto(n)})"></span>
       <span class="pill" style="background:${PILLS[i]}">Point 0${i + 1}</span>
       <b>${esc(t)}</b>
       <p class="d">${esc(d)}</p>
     </div>`).join('')
   return page(photo, `
-    <span class="tag">WEFLOW 웹블로그</span>
-    <h1 class="title" style="top: 310px"><span data-fs="150">웹블로그가 필요한 이유</span></h1>
-    <p class="lead">글 하나로 검색부터 상담까지</p>
+    <span class="tag">WEFLOW 홈페이지 · 웹블로그</span>
+    <h1 class="title" style="top: 310px"><span data-fs="150">홈페이지 · 웹블로그 제작</span></h1>
+    <p class="lead">홈페이지와 웹블로그로 검색부터 상담까지</p>
     <div class="panel" style="top: 690px; bottom: 190px; left: 60px; right: 60px"><div class="grid">${cells}</div></div>${centerLead}`, `
     .lead { position: absolute; top: 540px; line-height: 1; left: 0; right: 0; text-align: center; font-size: 54px; font-weight: 600; color: #3a4a66; letter-spacing: -0.03em; }
     .grid { position: absolute; inset: 0 40px; display: grid; grid-template-columns: repeat(4, 1fr); align-content: center; }
@@ -85,12 +86,12 @@ function card2(photo) {
 }
 
 function card3(photo) {
-  const rows = [['상담', '24시간 문의 가능'], ['견적', '맞춤 견적 무료'], ['구성', '웹블로그 · 홈페이지 · 함께']]
+  const rows = [['제작', '홈페이지 · 웹블로그 · 함께'], ['상담', '24시간 문의 가능'], ['견적', '맞춤 견적 무료']]
   // 알약 · 제목 · 판을 한 묶음으로 화면 세로 가운데에 — 판은 내용 크기만큼만
   return page(photo, `
     <div class="stack">
-      <span class="tag2">WEFLOW 웹블로그</span>
-      <h1 class="t3">웹블로그 상담 안내</h1>
+      <span class="tag2">WEFLOW 홈페이지 · 웹블로그</span>
+      <h1 class="t3" id="t3">홈페이지 · 웹블로그 상담 안내</h1>
       <div class="box">
         <p class="addr">weflowlab.kr/blog</p>
         <p class="tel">Tel. 010-2971-7280</p>
@@ -99,7 +100,7 @@ function card3(photo) {
     </div>`, `
     .stack { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .tag2 { padding: 16px 46px; border-radius: 999px; background: #6d9be6; color: #fff; font-size: 46px; font-weight: 700; }
-    .t3 { margin-top: 50px; font-size: 150px; font-weight: 800; letter-spacing: -0.045em; line-height: 1.1; }
+    .t3 { margin-top: 50px; font-size: 126px; white-space: nowrap; font-weight: 800; letter-spacing: -0.045em; line-height: 1.1; }
     .box { margin-top: 90px; width: 1720px; padding: 84px 140px 80px; border-radius: 64px; background: rgba(255,255,255,.86); box-shadow: 0 40px 100px rgba(40,60,100,.14); text-align: center; }
     .addr { font-size: 54px; font-weight: 600; color: #4b5360; }
     .addr { line-height: 1.2; }

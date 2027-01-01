@@ -11,12 +11,14 @@
 // 일부 글만: 뒤에 slug 를 붙인다. DRY=1 이면 무엇을 할지 출력만 하고 만들지 않는다.
 import { subIndustryArticles } from "../../blog/lib/subIndustryArticles";
 import { clinicGuideArticles } from "../../blog/lib/clinicGuideArticles";
+import { caseStoryArticles } from "../../blog/lib/caseStoryArticles";
+import { businessGuideArticles } from "../../blog/lib/businessGuideArticles";
 
 const BASE = (process.env.BLOG_URL || "http://localhost:3000").replace(/\/$/, "");
 const API = `${BASE}/api/blog`;
 const DRY = process.env.DRY === "1";
 const only = process.argv.slice(2);
-const targets = [...subIndustryArticles, ...clinicGuideArticles].filter((a) => !only.length || only.includes(a.slug));
+const targets = [...subIndustryArticles, ...clinicGuideArticles, ...caseStoryArticles, ...businessGuideArticles].filter((a) => !only.length || only.includes(a.slug));
 
 let token = "";
 async function api(method: string, url: string, body?: unknown) {

@@ -95,6 +95,8 @@ export default async function PostPage({ params }: PageProps<"/blog/[category]/[
       mainEntityOfPage: `${siteUrl}/blog/${post.category}/${post.slug}`,
       ...(post.subIndustryName && { about: post.subIndustryName }),
       keywords: post.tags.join(", "),
+      // 대표 이미지 — 공유 미리보기(og:image)와 같은 썸네일
+      ...(post.thumbnail && { image: new URL(post.thumbnail.og ?? post.thumbnail.url, `${siteUrl}/`).href }),
     },
     // 빵부스러기 (검색 결과의 경로 표시)
     {

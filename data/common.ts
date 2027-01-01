@@ -22,6 +22,7 @@ export const OFFICIAL_CHANNELS = {
   // sameAs 에는 모바일(m.)이 아닌 대표 주소를 쓴다 — 기기에 따라 네이버가 알아서 보낸다
   blog: 'https://blog.naver.com/weflowlab',
   instagram: 'https://www.instagram.com/weflowlab.kr',
+  threads: 'https://www.threads.com/@weflowlab.kr',
   youtube: 'https://www.youtube.com/channel/UCc3SKVxpHSLeIoZJ5IE6fcA',
 } as const
 
